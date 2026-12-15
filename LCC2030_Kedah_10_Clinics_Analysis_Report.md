@@ -14,7 +14,21 @@ On the surface, the published Borang LCC 2030 sheet shows every Kedah clinic red
 2. **1,000× Greenery Sequestration Bug in the Form:** The form sums Scope 1–3 emissions in **kilograms (`kgCO₂e`)** but subtracts greenery sequestration in **tonnes (`tCO₂e`)**, under-crediting tree and forest sinks by a factor of **1,000×**. Across the 6 clinics reporting greenery, true 2026 sequestration is **-51.46 tCO₂e**, versus **-0.05 tCO₂e** credited by the form.
 3. **Critical Clinic-Level Errors:** **KK Teloi Timur** entered 2026 electricity **100× too low** (`434.2 kWh` over 11 months vs. `42,953 kWh` in 2024), while **KK Alor Janggus** (Row 9) has **129 columns instead of 128**, shifting its final totals one column to the right.
 
+### Executive Synthesis Visual
+
+**Figure 6**
+
+*Executive Summary Infographic: JKN Kedah LCC 2030 Carbon Audit, Missing Data Profile, and Remediation Roadmap*
+
+![Figure 6](./figures/fig6_executive_infographic.png)
+
+*Note.* Data extracted from 15 `Borang LCC 2030` Google Sheet submissions deduplicated to 10 unique Kedah *Klinik Kesihatan* facilities as of 15 December 2026. Clean matched-month electricity growth (`+8.6%`) excludes KK Teloi Timur due to a 100-fold unit-entry error in 2026 kilowatt-hour records.
+
 ### Statewide Scope Breakdown (10 Deduplicated Clinics)
+
+**Table 1**
+
+*Statewide Greenhouse Gas Emissions by Scope Across 10 Deduplicated Kedah Health Clinics*
 
 | Emission Scope | Baseline (kgCO₂e) | Baseline Share | 2026 Partial (kgCO₂e) | 2026 Share | Audit Notes |
 |---|---:|---:|---:|---:|---|
@@ -28,11 +42,33 @@ On the surface, the published Borang LCC 2030 sheet shows every Kedah clinic red
 | **Greenery — Corrected (1,000×)** | **-50,381.0** | -3.25% | **-51,461.0** | -4.26% | `-14,280/ha` forest, `-2,620/ha` landscape, `-40/tree` |
 | **Net Total (Greenery-Corrected)** | **1,498,565.3** | — | **1,156,201.4** | — | Recovers **51.41 tCO₂e** in 2026 carbon sinks |
 
+*Note.* Baseline figures cover 12 calendar months per facility (2025 for eight clinics, 2024 for KK Teloi Timur, 2012 for KK Tunjang); 2026 figures cover 6–11 partial months.
+
+**Figure 1**
+
+*Reported Form Variance Versus Matched-Month Electricity Consumption Change Across 10 Kedah Health Clinics*
+
+![Figure 1](./figures/fig1_partial_year_illusion.png)
+
+*Note.* Reported variance compares unadjusted 12-month baseline totals against partial 6–11-month 2026 totals. Matched-month electricity change compares identical active calendar months in 2026 against the corresponding baseline months. ᵃKK Teloi Timur's `-99.0%` matched electricity change reflects a 100-fold decimal/unit entry error (`27.7–54.7 kWh/month` in 2026 vs. `3,060–4,529 kWh/month` in 2024).
+
+**Figure 2**
+
+*Facility Carbon Footprint by Emission Scope Comparing Baseline and 2026 Partial-Year Submissions*
+
+![Figure 2](./figures/fig2_emissions_by_scope.png)
+
+*Note.* Values show gross emissions before greenery sequestration deductions, ordered descending by baseline total (`tCO₂e`). Upper translucent bars represent 12-month baselines; lower solid bars represent partial 2026 submissions (`6–11` months).
+
 ---
 
 ## 2. Verified Borang LCC 2030 Emission Factors & Systemic Audit
 
 Reconstructing every non-shifted row directly from monthly activity columns reproduces `final_base_total` and `final_curr_total` within **`±0.01 kgCO₂e`**, proving the exact emission factors implemented inside the embedded Google Apps Script form:
+
+**Table 2**
+
+*Verified Emission Factors Implemented in Borang LCC 2030*
 
 | Category | Verified Form Factor | Unit | Audit Verification |
 |---|---|---|---|
@@ -45,6 +81,8 @@ Reconstructing every non-shifted row directly from monthly activity columns repr
 | **Landscape (`h_land`)** | `-2.62` *(bug)* / **`-2,620`** *(fix)* | `kgCO₂e / ha` | **1,000× unit mismatch** (derived from Tunjang `0.42 ha` & Naka `0.33 ha`) |
 | **Trees (`h_pokok`)** | `-0.04` *(bug)* / **`-40`** *(fix)* | `kgCO₂e / tree` | **1,000× unit mismatch** (verified on Kulim `52`, Kupang `25→12`, Ayer Hangat `15`, Serdang `10`, Taman Intan `12→8`) |
 
+*Note.* Reconstructing every non-shifted CSV row from activity inputs reproduces `final_base_total` and `final_curr_total` within `±0.12 kgCO₂e` (`≤ 0.02 kgCO₂e` on 9 of 10 clinics). EF = emission factor; MGTC = Malaysian Green Technology and Climate Change Corporation.
+
 ### Mathematical Proof of the 1,000× Greenery Bug (KK Naka & KK Tunjang)
 - **KK Naka** reported `1.8 ha` forest, `0.33 ha` landscape, and `300` trees.
   - Form calculation: `-(1.8 × 14.28 + 0.33 × 2.62 + 300 × 0.04) = -38.57 kgCO₂e` (neglected `-0.06%` of total).
@@ -52,6 +90,14 @@ Reconstructing every non-shifted row directly from monthly activity columns repr
 - **KK Tunjang** reported `0.4 ha` forest, `0.42 ha` landscape, and `11` trees (2012) → `55` trees (2026).
   - Form calculation: `-7.25 kgCO₂e` (2012) and `-9.01 kgCO₂e` (2026).
   - Corrected (`kgCO₂e`): **`-7,252.4 kgCO₂e`** (2012) and **`-9,012.4 kgCO₂e`** (2026).
+
+**Figure 3**
+
+*Effect of Correcting the 1,000-Fold Greenery Sequestration Unit Discrepancy on Net 2026 Emissions*
+
+![Figure 3](./figures/fig3_greenery_unit_bug_impact.png)
+
+*Note.* Panel A compares form-reported versus greenery-corrected 2026 net emissions across all seven clinics that reported trees or vegetated land. Panel B contrasts the `-0.05 tCO₂e` credited by the form against the `-51.46 tCO₂e` true sequestration using Malaysian Green Technology and Climate Change Corporation (MGTC) kilogram-scale factors.
 
 ### CSV Column Shift on Row 9 (KK Alor Janggus)
 Row 9 (`25/11/2026 17:05:44`) contains **129 comma-separated fields** instead of the 128 header columns because an extra `0` precedes `final_base_total`:
@@ -63,6 +109,14 @@ Row 9 (`25/11/2026 17:05:44`) contains **129 comma-separated fields** instead of
 ---
 
 ## 3. Individual Clinic Profiles (10 Deduplicated Facilities)
+
+**Figure 4**
+
+*Monthly Electricity Consumption Profiles (January–December) Across All 10 Kedah Health Clinics*
+
+![Figure 4](./figures/fig4_monthly_load_profiles.png)
+
+*Note.* Dashed gray lines represent the 12-month baseline year; solid blue lines show reported 2026 consumption; shaded red bands indicate unreported 2026 months (`0 kWh`). Panels are ordered descending by matched-month percentage change. ᵃKK Teloi Timur's 2026 series (`27.7–54.7` kWh/month) reflects a 100-fold unit/decimal error.
 
 ### 3.1 KK Ayer Hangat (Langkawi) — #1 Largest Emitter
 - **Latest Row:** R14 (`9/12/2026 17:52:05`, superseded R05 `25/11/2026`) | **Baseline:** 2025 → 2026 | **PBT:** Blank
@@ -138,7 +192,19 @@ Row 9 (`25/11/2026 17:05:44`) contains **129 comma-separated fields** instead of
 
 ## 4. Missing Data Matrix & Clinic-by-Clinic Follow-Up Checklist
 
+**Figure 5**
+
+*Facility Data Completeness Scores and Month-by-Month 2026 Utility Reporting Gaps*
+
+![Figure 5](./figures/fig5_missing_data_matrix.png)
+
+*Note.* Panel A scores each facility across 55 required reporting items (12 months of 2026 electricity, 12 months of 2025 water, 12 months of 2026 water, 12 months of 2026 solid waste, two mobility periods, greenery, and four metadata fields: `pbt`, `no_lcc`, `pop_asas`, `pop_semasa`). Panel B displays monthly reporting completeness for 2026 electricity (`27/120` missing) and water (`44/120` missing). ᵃKK Teloi Timur's score (`87%`) counts populated entries before correcting its 100-fold 2026 electricity error.
+
 ### 4.1 Domain-Level Missing Data Summary (10 Clinics)
+
+**Table 3**
+
+*Summary of Missing Reporting Domains and Mandatory Metadata Across 10 Clinics*
 
 | Reporting Domain / Field | Missing Rate | Exact Clinics Affected |
 |---|---:|---|
@@ -151,7 +217,13 @@ Row 9 (`25/11/2026 17:05:44`) contains **129 comma-separated fields** instead of
 | **Vehicle Mobility (`baseM`, `currM`)** | **2 / 10 missing 2026 mobility** | KK Alor Janggus (`0` both years; 2025 diesel in genset), KK Ayer Hangat (`2026 petrol=0` vs `5,411 L` in 2025); KK Kulim (`2026 diesel=0` vs `951 L` in 2025) |
 | **Greenery (`h_hutan`, `h_land`, `h_pokok`)** | **3 / 10 report `0`** | KK Pendang, KK Alor Janggus, KK Teloi Timur |
 
+*Note.* `no_lcc` = Low Carbon City registration identifier; `pop_asas` / `pop_semasa` = baseline and current facility population; `pbt` = *Pihak Berkuasa Tempatan* (local authority).
+
 ### 4.2 Clinic-by-Clinic Missing Data Follow-Up Table
+
+**Table 4**
+
+*Facility-Level Missing Data Follow-Up Checklist Ranked by Completeness Score*
 
 | Clinic (District) | Completeness (`55` items) | Priority | Missing 2026 Electricity | Missing Water (`2025` / `2026`) | Missing Scopes & Metadata |
 |---|---:|---|---|---|---|
@@ -165,6 +237,8 @@ Row 9 (`25/11/2026 17:05:44`) contains **129 comma-separated fields** instead of
 | **KK Taman Intan** (Kuala Muda) | **62%** (`34/55`) | **MEDIUM** | `Nov–Dis` (2m) | `25: None` / `26: Mac, Okt–Dis` (4m) | Waste; `no_lcc`, `pop` |
 | **KK Kulim** (Kulim) | **67%** (`37/55`) | **LOW** | `Nov–Dis` (2m) | `25: None` / `26: Dis` (1m) | Waste, 2026 Diesel; `no_lcc`, `pop` |
 | **KK Teloi Timur** (Sik) | **87%** (`48/55`) | **HIGH** *(Error)* | `Dis` (1m) + **100× Err** | `25: None` / `26: Dis` (1m) | Greenery, `Dis` Waste (2024 & 2026); `no_lcc`, `pop` |
+
+*Note.* Priority is rated **HIGH** for clinics with `< 50%` completeness or critical structural/unit errors (`KK Alor Janggus` 129-column CSV shift; `KK Teloi Timur` 100× electricity error).
 
 ---
 
