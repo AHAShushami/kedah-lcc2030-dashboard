@@ -46,7 +46,7 @@
       .no-print {
         display: none !important;
       }
-      #tab-overview, #tab-missing, #tab-deepdive, #tab-audit {
+      #tab-overview, #tab-missing, #tab-deepdive, #tab-audit, #tab-apa {
         display: block !important;
         page-break-after: auto;
       }
@@ -117,6 +117,9 @@
       </button>
       <button data-tab="audit" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer">
         Data Audit, Revisions &amp; Clean CSV
+      </button>
+      <button data-tab="apa" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer">
+        APA 7th Figures
       </button>
     </nav>
 
@@ -300,6 +303,15 @@
         </div>
         <div id="master-table" class="overflow-x-auto"></div>
       </section>
+    </section>
+
+    <!-- TAB 5: APA 7TH FIGURES GALLERY -->
+    <section id="tab-apa" class="hidden space-y-5 min-w-0">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-1">
+        <h2 class="text-base font-bold text-[var(--foreground)]">APA 7th Edition Publication Figures &amp; Presentation Visuals</h2>
+        <p class="text-xs text-[var(--muted-foreground)]">High-resolution (2&times; DPI) PNGs and vector SVGs formatted to APA 7th edition standards (bold figure number, italicized Title Case title, colorblind-safe Okabe-Ito palette, and structured <em>Note.</em> captions). Use the download buttons for PowerPoint or Canva slides.</p>
+      </div>
+      <div id="apa-gallery" class="grid grid-cols-1 gap-5"></div>
     </section>
 
     <footer class="text-xs text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
@@ -1375,9 +1387,69 @@
     URL.revokeObjectURL(url);
   }
 
+  const APA_FIGURES = [
+    {
+      num: 'Figure 6',
+      title: 'Executive Summary Infographic: JKN Kedah LCC 2030 Carbon Audit, Missing Data Profile, and Remediation Roadmap',
+      file: 'fig6_executive_infographic',
+      note: 'Data extracted from 15 Borang LCC 2030 Google Sheet submissions deduplicated to 10 unique Kedah Klinik Kesihatan facilities as of 15 December 2026. Clean matched-month electricity growth (+8.6%) excludes KK Teloi Timur due to a 100-fold unit-entry error in 2026 kilowatt-hour records.'
+    },
+    {
+      num: 'Figure 1',
+      title: 'Reported Form Variance Versus Matched-Month Electricity Consumption Change Across 10 Kedah Health Clinics',
+      file: 'fig1_partial_year_illusion',
+      note: 'Reported variance compares unadjusted 12-month baseline totals against partial 6-11-month 2026 totals. Matched-month electricity change compares identical active calendar months in 2026 against corresponding baseline months. (a) KK Teloi Timur (-99.0%) reflects a 100-fold decimal/unit entry error.'
+    },
+    {
+      num: 'Figure 2',
+      title: 'Facility Carbon Footprint by Emission Scope Comparing Baseline and 2026 Partial-Year Submissions',
+      file: 'fig2_emissions_by_scope',
+      note: 'Values show gross emissions before greenery sequestration deductions, ordered descending by baseline total (tCO2e). Upper translucent bars represent 12-month baselines; lower solid bars represent partial 2026 submissions (6-11 months).'
+    },
+    {
+      num: 'Figure 3',
+      title: 'Effect of Correcting the 1,000-Fold Greenery Sequestration Unit Discrepancy on Net 2026 Emissions',
+      file: 'fig3_greenery_unit_bug_impact',
+      note: 'Panel A compares form-reported versus greenery-corrected 2026 net emissions across all seven clinics that reported trees or vegetated land. Panel B contrasts the -0.05 tCO2e credited by the form against the -51.46 tCO2e true sequestration using MGTC kilogram-scale factors.'
+    },
+    {
+      num: 'Figure 4',
+      title: 'Monthly Electricity Consumption Profiles (January-December) Across All 10 Kedah Health Clinics',
+      file: 'fig4_monthly_load_profiles',
+      note: 'Dashed gray lines represent the 12-month baseline year; solid blue lines show reported 2026 consumption; shaded red bands indicate unreported 2026 months (0 kWh). (a) KK Teloi Timur 2026 series reflects a 100-fold unit/decimal error.'
+    },
+    {
+      num: 'Figure 5',
+      title: 'Facility Data Completeness Scores and Month-by-Month 2026 Utility Reporting Gaps',
+      file: 'fig5_missing_data_matrix',
+      note: 'Panel A scores each facility across 55 required reporting items (12m 2026 electricity, 12m 2025 water, 12m 2026 water, 12m 2026 solid waste, two mobility periods, greenery, and four metadata fields). Panel B displays 2026 monthly reporting for electricity (27/120 missing) and water (44/120 missing).'
+    }
+  ];
+
+  function renderApaTab() {
+    document.getElementById('apa-gallery').innerHTML = APA_FIGURES.map(f => `
+      <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+          <div class="space-y-1">
+            <div class="text-sm font-bold text-[var(--foreground)]">${f.num}</div>
+            <div class="text-sm italic text-[var(--foreground)]">${f.title}</div>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0 no-print">
+            <a href="./figures/${f.file}.png" download="${f.file}.png" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90">Download PNG (2&times;)</a>
+            <a href="./figures/${f.file}.svg" download="${f.file}.svg" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] text-xs font-semibold hover:border-[var(--primary)]">Download SVG</a>
+          </div>
+        </div>
+        <div class="rounded-lg border border-[var(--card-border)] bg-white p-2 overflow-x-auto">
+          <img src="./figures/${f.file}.png" alt="${f.num}: ${f.title}" class="w-full h-auto max-w-5xl mx-auto block" loading="lazy" />
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed"><em>Note.</em> ${f.note}</p>
+      </article>
+    `).join('');
+  }
+
   function switchTab(tab) {
     activeTab = tab;
-    ['overview','missing','deepdive','audit'].forEach(t => {
+    ['overview','missing','deepdive','audit','apa'].forEach(t => {
       document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
     });
     document.querySelectorAll('.tab-btn').forEach(b => {
@@ -1388,6 +1460,7 @@
     if (tab === 'missing') renderMissingTab();
     if (tab === 'deepdive') renderDeepDive();
     if (tab === 'audit') renderAuditTab();
+    if (tab === 'apa') renderApaTab();
   }
 
   function renderAll() {
@@ -1400,6 +1473,7 @@
     if (activeTab === 'missing') renderMissingTab();
     if (activeTab === 'deepdive') renderDeepDive();
     if (activeTab === 'audit') renderAuditTab();
+    if (activeTab === 'apa') renderApaTab();
   }
 
   document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => { activeMode = b.dataset.mode; renderAll(); }));
@@ -1412,6 +1486,7 @@
     renderMissingTab();
     renderDeepDive();
     renderAuditTab();
+    renderApaTab();
     window.print();
   });
 
