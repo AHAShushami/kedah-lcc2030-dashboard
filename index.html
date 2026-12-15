@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JKN Kedah LCC 2030 — 10-Clinic Carbon Infographic &amp; Missing Data Audit</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --sidebar: #f1f5f9;
+      --border: #cbd5e1;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --placeholder: #94a3b8;
+      --primary: #0f766e;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #1e293b;
+      --accent: #0d9488;
+      --link: #0284c7;
+      --success: #15803d;
+      --warning: #eab308;
+      --error: #dc2626;
+      --chart-1: #0284c7;
+      --chart-2: #64748b;
+      --chart-3: #d97706;
+      --chart-4: #06b6d4;
+      --chart-5: #7c3aed;
+      --chart-6: #ec4899;
+    }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #tab-overview, #tab-missing, #tab-deepdive, #tab-audit {
+        display: block !important;
+        page-break-after: auto;
+      }
+      section, header {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5 min-w-0">
+
+    <!-- Infographic Hero Header & Mode Switcher -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-medium text-[var(--muted-foreground)]">
+            <span class="px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">KKM SKPPI · Borang LCC 2030</span>
+            <span>JKN Kedah · 10 Deduplicated Clinics (from 15 Submissions)</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">
+            Kedah Klinik Kesihatan Low Carbon City (LCC 2030) Infographic
+          </h1>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+            Comparing <strong class="text-[var(--foreground)]">Raw Reported</strong> totals against <strong class="text-[var(--foreground)]">Matched-Month Normalized</strong> trends, <strong class="text-[var(--foreground)]">Greenery-Corrected (1,000&times;)</strong> sinks, and <strong class="text-[var(--error)]">Missing Data</strong> gaps.
+          </p>
+        </div>
+
+        <!-- 3-Way Global Mode Switcher + Print Button -->
+        <div class="flex flex-col gap-1.5 shrink-0 no-print">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-[var(--muted-foreground)]">Analytical Lens</span>
+            <button id="print-pdf-btn" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90">
+              Print / Save Poster PDF
+            </button>
+          </div>
+          <div id="mode-switcher" class="inline-flex flex-wrap gap-1.5 p-1 rounded-lg bg-[var(--content)] border border-[var(--border)]" role="tablist" aria-label="Analytical Lens">
+            <button data-mode="raw" class="mode-btn px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer">
+              1. Raw Reported
+            </button>
+            <button data-mode="matched" class="mode-btn px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer">
+              2. Matched-Month Normalized
+            </button>
+            <button data-mode="greenery" class="mode-btn px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer">
+              3. Greenery-Corrected (1,000&times;)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode Context Banner -->
+      <div id="mode-banner" class="rounded-lg border border-[var(--card-border)] bg-[var(--content)] px-3.5 py-2.5 text-xs text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2"></div>
+    </header>
+
+    <!-- 4 Infographic KPI Hero Cards -->
+    <section id="kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></section>
+
+    <!-- Navigation Tabs -->
+    <nav class="no-print flex items-center gap-2 overflow-x-auto whitespace-nowrap border-b border-[var(--border)] pb-2" aria-label="Dashboard Sections">
+      <button data-tab="overview" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer">
+        Infographic Overview
+      </button>
+      <button data-tab="missing" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer">
+        Missing Data Tracker
+      </button>
+      <button data-tab="deepdive" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer">
+        Clinic Deep-Dive (10 Clinics)
+      </button>
+      <button data-tab="audit" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer">
+        Data Audit, Revisions &amp; Clean CSV
+      </button>
+    </nav>
+
+    <!-- TAB 1: INFOGRAPHIC OVERVIEW -->
+    <main id="tab-overview" class="space-y-5 min-w-0">
+
+      <!-- Diverging Bar Chart -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-[var(--foreground)]">The Partial-Year Illusion: Reported Variance vs. True Matched-Month Electricity Trend</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              Every clinic submitted 12 months for its baseline year but only 6&ndash;11 months for 2026. Comparing identical calendar months reveals 6 of 10 clinics actually increased electricity use. Click any clinic row to inspect its monthly profile.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs shrink-0">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block bg-[var(--chart-2)]"></span>Reported Form Variance (%)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block bg-[var(--error)]"></span>Matched-Month Electricity Increase</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block bg-[var(--success)]"></span>Matched-Month Electricity Decrease</span>
+          </div>
+        </div>
+        <div id="chart-diverging" class="w-full overflow-x-auto"></div>
+      </section>
+
+      <!-- Two-Column Row: Stacked Clinic Emissions + Scope Donut -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <section class="lg:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3 min-w-0">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 id="stacked-title" class="text-base font-bold text-[var(--foreground)]">Clinic Footprint by Emission Scope (tCO&#8322;e)</h2>
+              <p id="stacked-sub" class="text-xs text-[var(--muted-foreground)]">Baseline vs. 2026 emissions stacked by source across all 10 clinics.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 text-xs">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-1)]"></span>Electricity</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-3)]"></span>Mobility</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-4)]"></span>Water</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--chart-5)]"></span>Genset/Waste</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--success)]"></span>Greenery Offset</span>
+            </div>
+          </div>
+          <div id="chart-stacked" class="w-full overflow-x-auto"></div>
+        </section>
+
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3 min-w-0">
+          <div>
+            <h2 class="text-base font-bold text-[var(--foreground)]">Statewide Scope Mix</h2>
+            <p id="donut-sub" class="text-xs text-[var(--muted-foreground)]">Share of gross emissions across all 10 clinics.</p>
+          </div>
+          <div id="chart-donut" class="w-full flex flex-col items-center"></div>
+        </section>
+      </div>
+
+      <!-- Missing Data Spotlight Alert Card -->
+      <section id="missing-spotlight" class="bg-[var(--card)] border-2 border-[var(--error)] rounded-xl p-4 sm:p-5 space-y-3"></section>
+
+      <!-- Data Completeness Heatmap -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-[var(--foreground)]">LCC 2030 Data Completeness &amp; Quality Matrix</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Audit status across all 6 reporting domains and mandatory facility metadata (`no_lcc`, population, PBT).</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 text-xs">
+            <span class="px-2 py-0.5 rounded bg-[var(--success)] text-white font-medium">Complete</span>
+            <span class="px-2 py-0.5 rounded bg-[var(--warning)] text-black font-medium">Partial / Gap</span>
+            <span class="px-2 py-0.5 rounded bg-[var(--error)] text-white font-medium">Error / Missing</span>
+            <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--muted-foreground)] border border-[var(--border)]">Not Reported (0)</span>
+          </div>
+        </div>
+        <div id="completeness-heatmap" class="w-full overflow-x-auto"></div>
+      </section>
+    </main>
+
+    <!-- TAB 2: MISSING DATA TRACKER -->
+    <section id="tab-missing" class="hidden space-y-5 min-w-0">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-[var(--foreground)]">Clinic Data Completeness Scoreboard (Lowest to Highest)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Scored dynamically out of 55 reporting items per clinic: 12m 2026 Electricity + 12m 2025 Water + 12m 2026 Water + 12m 2026 Solid Waste + 2 Mobility periods + 1 Greenery + 4 Metadata fields (`pbt`, `no_lcc`, `pop_asas`, `pop_semasa`). Click any clinic to inspect.</p>
+          </div>
+        </div>
+        <div id="missing-scoreboard" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-[var(--foreground)]">Month-by-Month Missing Data Matrix (Jan&ndash;Dis)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Every missing (`0`) month is highlighted in red (`MISS`). Hover any green cell for the exact submitted figure.</p>
+          </div>
+          <div id="missing-domain-pills" class="flex flex-wrap gap-1.5 no-print">
+            <button data-domain="currE" class="mdom-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">2026 Electricity</button>
+            <button data-domain="currW" class="mdom-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">2026 Water</button>
+            <button data-domain="baseW" class="mdom-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">2025 Baseline Water</button>
+            <button data-domain="currSisa" class="mdom-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">2026 Solid Waste</button>
+          </div>
+        </div>
+        <div id="missing-month-grid" class="w-full overflow-x-auto"></div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-[var(--foreground)]">Missing Data Follow-Up Checklist by Clinic</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Exact missing months, missing scopes, and missing mandatory LCC metadata to collect from each clinic.</p>
+          </div>
+          <button id="download-missing-csv-btn" class="no-print px-3.5 py-1.5 rounded-lg bg-[var(--error)] text-white text-xs font-semibold cursor-pointer hover:opacity-90 shrink-0">
+            Download Missing Data Follow-Up CSV
+          </button>
+        </div>
+        <div id="missing-followup-table" class="w-full overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CLINIC DEEP-DIVE -->
+    <section id="tab-deepdive" class="hidden space-y-5 min-w-0">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 no-print">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Select Clinic to Inspect</span>
+          <select id="clinic-dropdown" class="sm:hidden w-full rounded-lg border border-[var(--border)] bg-[var(--content)] px-3 py-2 text-xs text-[var(--foreground)]"></select>
+        </div>
+        <div id="clinic-pills" class="hidden sm:flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div id="clinic-header-card" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4"></div>
+
+      <div id="clinic-missing-card" class="bg-[var(--card)] border-2 border-[var(--error)] rounded-xl p-4 space-y-2.5"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3 min-w-0">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-[var(--foreground)]">Monthly Electricity Consumption (kWh)</h3>
+            <p id="clinic-e-sub" class="text-xs text-[var(--muted-foreground)]"></p>
+          </div>
+          <div id="clinic-e-chart" class="w-full overflow-x-auto"></div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3 min-w-0">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-[var(--foreground)]">Monthly Water Consumption (m&sup3;)</h3>
+            <p id="clinic-w-sub" class="text-xs text-[var(--muted-foreground)]"></p>
+          </div>
+          <div id="clinic-w-chart" class="w-full overflow-x-auto"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="lg:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3 min-w-0">
+          <h3 class="text-base font-bold text-[var(--foreground)]">Scope-by-Scope Carbon Breakdown (kgCO&#8322;e)</h3>
+          <div id="clinic-scope-table" class="overflow-x-auto"></div>
+        </div>
+        <div id="clinic-notes-card" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3 min-w-0"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: DATA AUDIT, REVISIONS & CLEAN EXPORT -->
+    <section id="tab-audit" class="hidden space-y-5 min-w-0">
+      <div id="audit-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div>
+          <h2 class="text-base font-bold text-[var(--foreground)]">Revision History Audit (4 Clinics with Multiple Submissions)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">15 raw rows collapse to 10 latest clinic submissions. Below is what changed across earlier vs. latest timestamps.</p>
+        </div>
+        <div id="revision-table" class="overflow-x-auto"></div>
+      </section>
+
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-[var(--foreground)]">Master 10-Clinic Comparison Table</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Deduplicated dataset with Alor Janggus column shift repaired and greenery 1,000&times; correction computed.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <input id="table-search" type="search" placeholder="Filter clinic or district..." class="rounded-lg border border-[var(--border)] bg-[var(--content)] px-3 py-1.5 text-xs text-[var(--foreground)] placeholder-[var(--placeholder)]" />
+            <button id="download-csv-btn" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90">
+              Download Clean Deduplicated CSV
+            </button>
+          </div>
+        </div>
+        <div id="master-table" class="overflow-x-auto"></div>
+      </section>
+    </section>
+
+    <footer class="text-xs text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
+      <span>Source: Borang LCC 2030 (Published Google Sheet, 15 rows audited 15 Dec 2026) · EF verified: E=0.694, D=2.74, P=1.92, W=0.419, Waste=0.58656</span>
+      <span id="integrity-badge" class="font-mono"></span>
+    </footer>
+  </div>
+
+<script>
+(function() {
+  const MONTHS = ['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
+  const EF = { e: 0.694, d: 2.74, p: 1.92, w: 0.419, waste: 0.58656, hHutanRaw: 14.28, hLandRaw: 2.62, hPokokRaw: 0.04 };
+
+  const CLINICS = [
+    {
+      id: 'tunjang', row: 2, ts: '5/8/2026 15:20:08', district: 'Kubang Pasu', name: 'KK Tunjang',
+      pbt: 'Majlis Bandaraya Kubang Pasu', no_lcc: '', pop_asas: '', pop_semasa: '', baseYear: 2012, currYear: 2026, submissions: 1,
+      baseE: [21830.05,19064.7,19171.4,19732,22043.2,20422.7,19465.8,23045.25,19666.05,17839.75,17169.35,15934.15],
+      currE: [17529.35,16719.4,15341.2,19306.15,22037.25,17817.65,0,0,0,0,0,0],
+      baseDiesel: 0, currDiesel: 0,
+      baseW: [1127.95,1244.05,1263.4,1203.2,1418.2,1338.65,1353.7,1319.3,676.45,135.54,95.06,651.66],
+      currW: [456.85,340.45,145.65,40,40,1347.4,0,0,0,0,0,0],
+      baseSisa: [900,600,800,750,500,600,800,650,700,850,700,600],
+      baseKitar: [100,50,60,120,180,100,50,50,150,40,150,40],
+      currSisa: [650,700,820,600,900,660,0,0,0,0,0,0],
+      currKitar: [200,150,70,150,160,80,0,0,0,0,0,0],
+      baseH: { hutan: 0.4, land: 0.42, air: 0, pokok: 11 },
+      currH: { hutan: 0.4, land: 0.42, air: 0, pokok: 55 },
+      baseM: { petrol: 2660.238, diesel: 1342.5, cng: 0, ev: 0 },
+      currM: { petrol: 1193.86, diesel: 651.476, cng: 0, ev: 0 },
+      repBase: 181408.29, repCurr: 82599.42, repVarText: '54.50%', repVarNum: -54.50,
+      quality: 'Warning', unitErrorE: false,
+      flags: ['Baseline is 2012 (14 years old; all other clinics use 2024/2025).', 'Only 6 months (Jan-Jun) reported for 2026.', 'Water drops abruptly to 40 m3 in Apr-May 2026 then spikes to 1,347.4 m3 in Jun.', 'Variance formatted positively (54.50%) without minus sign/label.', 'Greenery (0.4 ha forest, 0.42 ha landscape, 11->55 trees) under-credited 1,000x.'],
+      actions: ['Standardize baseline year to 2024/2025 if required by JKN Kedah.', 'Update Jul-Dec 2026 utility & waste records.', 'Verify Apr-Jun 2026 water meter readings and bill estimates.']
+    },
+    {
+      id: 'kulim', row: 3, ts: '25/11/2026 15:27:48', district: 'Kulim', name: 'KK Kulim',
+      pbt: 'Majlis Perbandaran Kulim', no_lcc: '', pop_asas: '', pop_semasa: '', baseYear: 2025, currYear: 2026, submissions: 1,
+      baseE: [28425,26584,29121,29669,29297,29664,23285,32277,29481,31403,30615,30199],
+      currE: [30921,28680,31091,31836,35412,25998,33677,33936,33684,20310,0,0],
+      baseDiesel: 0, currDiesel: 0,
+      baseW: [1032,674,623,898,916,999,1049,1082,1179,1121,1641,1581],
+      currW: [1637,1671,1468,1059,1258,1444,1372,1307,1567,1498,1678,0],
+      baseSisa: [0,0,0,0,0,0,0,0,0,0,0,0], baseKitar: [0,0,0,0,0,0,0,0,0,0,0,0],
+      currSisa: [0,0,0,0,0,0,0,0,0,0,0,0], currKitar: [0,0,0,0,0,0,0,0,0,0,0,0],
+      baseH: { hutan: 0, land: 0, air: 0, pokok: 52 },
+      currH: { hutan: 0, land: 0, air: 0, pokok: 52 },
+      baseM: { petrol: 3972.02, diesel: 951.24, cng: 0, ev: 0 },
+      currM: { petrol: 1841.43, diesel: 0, cng: 0, ev: 0 },
+      repBase: 258505.58, repCurr: 222268.52, repVarText: '-14.0% (Menurun)', repVarNum: -14.0,
+      quality: 'Warning', unitErrorE: false,
+      flags: ['Matched-month electricity rose +5.6% (May 2026 peak: 35,412 kWh; Oct 20,310 kWh looks partial).', 'Matched-month water surged +42.3% (11,214 -> 15,959 m3 across Jan-Nov).', 'Waste & recycling all 0; 2026 vehicle diesel is 0 vs 951.24 L in 2025.', '52 trees credited -2.08 kgCO2e instead of -2,080 kgCO2e.'],
+      actions: ['Investigate +42.3% water surge (15,959 m3 over 11m) for underground/pipe leaks.', 'Audit HVAC chiller/split-unit schedules after May 2026 kWh peak.', 'Enter Nov-Dec electricity, Dec water, 2026 vehicle diesel, and solid waste data.']
+    },
+    {
+      id: 'pendang', row: 8, ts: '25/11/2026 16:43:34', district: 'Pendang', name: 'KK Pendang',
+      pbt: '', no_lcc: '', pop_asas: '', pop_semasa: '', baseYear: 2025, currYear: 2026, submissions: 1,
+      baseE: [26604,29065,30622,32723,31175,30425,34355,30811,28800,30238,28521,30441],
+      currE: [30153,28351,32420,34405,31987,31045,32617,33103,39188,37638,0,0],
+      baseDiesel: 0, currDiesel: 0,
+      baseW: [0,0,0,0,0,0,0,0,0,0,0,0], currW: [0,0,0,0,0,0,0,0,0,0,0,0],
+      baseSisa: [0,0,0,0,0,0,0,0,0,0,0,0], baseKitar: [0,0,0,0,0,0,0,0,0,0,0,0],
+      currSisa: [0,0,0,0,0,0,0,0,0,0,0,0], currKitar: [0,0,0,0,0,0,0,0,0,0,0,0],
+      baseH: { hutan: 0, land: 0, air: 0, pokok: 0 }, currH: { hutan: 0, land: 0, air: 0, pokok: 0 },
+      baseM: { petrol: 6081.02, diesel: 0, cng: 0, ev: 0 },
+      currM: { petrol: 2960.25, diesel: 0, cng: 0, ev: 0 },
+      repBase: 264138.88, repCurr: 235333.14, repVarText: '-10.9% (Menurun)', repVarNum: -10.9,
+      quality: 'Warning', unitErrorE: false,
+      flags: ['2nd highest electricity user: +8.6% matched-month increase, spiking in Sep (39,188 kWh) & Oct (37,638 kWh).', 'Water, waste, recycling, greenery, and PBT are all missing/0.', '2026 mobility petrol is less than half of 2025 (2,960 vs 6,081 L).'],
+      actions: ['Conduct immediate electricity audit for Sep-Oct 2026 load spike (+24-36% YoY).', 'Submit missing SADA water bills, waste logs, tree inventory, and Majlis Daerah Pendang PBT info.']
+    },
+    {
+      id: 'alor_janggus', row: 9, ts: '25/11/2026 17:05:44', district: 'Kota Setar', name: 'KK Alor Janggus',
+      pbt: '', no_lcc: '', pop_asas: '', pop_semasa: '', baseYear: 2025, currYear: 2026, submissions: 1,
+      baseE: [7988,6341,7302,6840,7336,6710,7188,7635,6884,6772,6850,7005],
+      currE: [7252,7198,7182,7178,5833.56,5753,7306,7219,7724,7498,0,0],
+      baseDiesel: 4710.25, currDiesel: 0,
+      baseW: [0,0,0,0,0,0,0,0,0,0,0,0], currW: [0,0,0,0,0,0,0,0,0,0,0,0],
+      baseSisa: [0,0,0,0,0,0,0,0,0,0,0,0], baseKitar: [0,0,0,0,0,0,0,0,0,0,0,0],
+      currSisa: [0,0,0,0,0,0,0,0,0,0,0,0], currKitar: [0,0,0,0,0,0,0,0,0,0,0,0],
+      baseH: { hutan: 0, land: 0, air: 0, pokok: 0 }, currH: { hutan: 0, land: 0, air: 0, pokok: 0 },
+      baseM: { petrol: 0, diesel: 0, cng: 0, ev: 0 }, currM: { petrol: 0, diesel: 0, cng: 0, ev: 0 },
+      repBase: 71792.68, repCurr: 48679.63, repVarText: '-32.2% (Menurun)', repVarNum: -32.2,
+      quality: 'Error', unitErrorE: false, csvShift: true,
+      flags: ['CSV ROW CORRUPTION: 129 columns instead of 128 (extra 0 before final totals shifts final_base_total to 0 and variance to 48679.63).', '2025 genset diesel is 4,710.25 L (18% of baseline) vs 0 in 2026 -- likely vehicle diesel entered in genset field.', 'Water, waste, mobility, greenery, and PBT are all 0/blank.', 'Matched-month electricity is nearly flat (-1.2%).'],
+      actions: ['Repair Google Sheet row 9 column alignment before exporting to MGTC/dashboard.', 'Verify whether 4,710.25 L diesel in 2025 was generator fuel or ambulance/vehicle diesel.', 'Complete water, waste, greenery, and Nov-Dec 2026 electricity records.']
+    },
+    {
+      id: 'teloi_timur', row: 10, ts: '25/11/2026 21:50:42', district: 'Sik', name: 'KK Teloi Timur',
+      pbt: 'Majlis Daerah Sik', no_lcc: '', pop_asas: '', pop_semasa: '', baseYear: 2024, currYear: 2026, submissions: 1,
+      baseE: [3335,3641,4038,3905,4372,4529,4205,4095,3770,3060,4003,3420],
+      currE: [31.27,32.65,35.35,27.7,32.42,44.35,39.17,41.72,44,50.9,54.67,0],
+      baseDiesel: 0, currDiesel: 0,
+      baseW: [708,790,830,740,715,682,750,806,730,674,681,709],
+      currW: [750,780,850,732,810,713,760,810,750,743,711,0],
+      baseSisa: [60,70,40,40,45,45,35,30,30,50,40,0], baseKitar: [5,3,7,0,0,8,8,3,0,4,5,0],
+      currSisa: [50,30,70,50,40,30,20,50,35,47,35,0], currKitar: [3,2,5,3,6,3,4,9,3,3,4,0],
+      baseH: { hutan: 0, land: 0, air: 0, pokok: 0 }, currH: { hutan: 0, land: 0, air: 0, pokok: 0 },
+      baseM: { petrol: 1522.855, diesel: 1000, cng: 0, ev: 0 },
+      currM: { petrol: 1823.654, diesel: 869.98, cng: 0, ev: 0 },
+      repBase: 41799.47, repCurr: 9951.51, repVarText: '-76.2% (Menurun)', repVarNum: -76.2,
+      quality: 'Error', unitErrorE: true,
+      flags: ['CRITICAL 100x UNIT ERROR: 2026 electricity entered as 27.7-54.7/mo (434.2 kWh total over 11m vs 42,953 kWh in 2024 -- likely entered in MWh or divided by 100).', 'Fake -76.2% reduction is entirely caused by the 2026 kWh unit error.', 'Uses 2024 baseline (others use 2025); Dec waste/electricity/water missing.'],
+      actions: ['Re-enter 2026 Jan-Nov electricity in kWh (if values were 100x too small, corrected 11m = ~43,420 kWh, +1.1% vs 2024).', 'Verify Dec 2024 & Dec 2026 waste and add greenery/tree count.']
+    },
+    {
+      id: 'naka', row: 11, ts: '26/11/2026 13:13:28', district: 'Padang Terap', name: 'KK Naka',
+      pbt: 'Majlis Daerah Padang Terap', no_lcc: '', pop_asas: '', pop_semasa: '', baseYear: 2025, currYear: 2026, submissions: 1,
+      baseE: [6126.15,6125.59,5652.95,7137.95,8103.55,7751.7,6907.15,6383.7,6107.85,5468.61,5028.95,6885.4],
+      currE: [6449.45,6927.85,7191.7,7889.75,4946.15,9289.05,8037.95,7123.25,7840.8,0,0,0],
+      baseDiesel: 0, currDiesel: 0,
+      baseW: [166.15,159.3,167.9,148.55,172.2,180.8,91,89.25,124,104,100,104],
+      currW: [94,106,108,98,141,116,120,145.2,120,0,0,0],
+      baseSisa: [0,0,0,0,0,0,0,0,0,0,0,0], baseKitar: [0,0,0,0,0,0,0,0,0,0,0,0],
+      currSisa: [0,0,0,0,0,0,0,0,0,0,0,0], currKitar: [0,0,0,0,0,0,0,0,0,0,0,197],
+      baseH: { hutan: 1.8, land: 0.33, air: 0, pokok: 300 },
+      currH: { hutan: 1.8, land: 0.33, air: 0, pokok: 300 },
+      baseM: { petrol: 4557.35, diesel: 190.1, cng: 0, ev: 0 },
+      currM: { petrol: 4811.53, diesel: 40, cng: 0, ev: 0 },
+      repBase: 63815.42, repCurr: 55225.80, repVarText: '-13.5% (Menurun)', repVarNum: -13.5,
+      quality: 'Warning', unitErrorE: false,
+      flags: ['LARGEST GREENERY BUG VICTIM: 1.8 ha forest + 0.33 ha landscape + 300 trees = -38,568.6 kgCO2e/yr true credit, but form credited only -38.57 kgCO2e (-60% net footprint impact!).', 'Matched-month electricity rose +9.0%, while water dropped -19.3%.', '197 kg recycling logged in Dec 2026 with 0 solid waste, yielding -115.6 kgCO2e negative waste.'],
+      actions: ['Escalate greenery 1,000x unit bug to KKM SKPPI admin so KK Naka receives full -38.57 tCO2e credit.', 'Enter solid waste tonnages alongside the 197 kg recycling.', 'Complete Oct-Dec 2026 electricity & water data.']
+    },
+    {
+      id: 'serdang', row: 12, ts: '9/12/2026 16:56:48', district: 'Bandar Baharu', name: 'KK Serdang',
+      pbt: '', no_lcc: '', pop_asas: '', pop_semasa: '', baseYear: 2025, currYear: 2026, submissions: 3,
+      baseE: [13668,17084,15619,16437,16984,17009,18610,18403,16055,16258,16357,17575],
+      currE: [18232,17504,18298,21663,14883,18158,18091,19262,18344,0,0,0],
+      baseDiesel: 0, currDiesel: 0,
+      baseW: [116,128,120,120,124,120,120,128,124,112,128,120],
+      currW: [116,116,124,120,120,124,120,120,128,120,0,0],
+      baseSisa: [0,0,0,0,0,0,0,0,0,0,0,0], baseKitar: [0,0,0,0,0,0,0,0,0,0,0,0],
+      currSisa: [0,0,0,0,0,0,0,0,0,0,0,0], currKitar: [0,0,0,0,0,0,0,0,0,0,0,0],
+      baseH: { hutan: 0, land: 0, air: 0, pokok: 10 }, currH: { hutan: 0, land: 0, air: 0, pokok: 10 },
+      baseM: { petrol: 3060.925, diesel: 12872.025, cng: 0, ev: 0 },
+      currM: { petrol: 1441.64, diesel: 4135.626, cng: 0, ev: 0 },
+      repBase: 180598.61, repCurr: 128723.20, repVarText: '-28.7% (Menurun)', repVarNum: -28.7,
+      quality: 'Warning', unitErrorE: false,
+      flags: ['3 submissions in sheet (21/7, 25/11, 9/12) with major swings in 2025 diesel (4,600.8 -> 12,872.0 L) and 2025 kWh (112,227 -> 200,059).', 'Matched-month electricity rose +9.7% (9m); water is flat (-0.3%).', '2025 diesel (12,872 L) is 3.1x higher than 2026 (4,136 L); verify partial-year vs unit.', 'PBT dropped in 9/12 row (was Majlis Daerah Bandar Baharu on 21/7); waste is 0.'],
+      actions: ['Archive/remove R01 (21/7) and R07 (25/11) duplicate rows.', 'Confirm 2025 diesel jump to 12,872 L vs 4,601 L in earlier submissions.', 'Add Oct-Dec 2026 electricity, Nov-Dec water, and solid waste records.']
+    },
+    {
+      id: 'kupang', row: 13, ts: '9/12/2026 17:38:40', district: 'Baling', name: 'KK Kupang',
+      pbt: '', no_lcc: '', pop_asas: '', pop_semasa: '', baseYear: 2025, currYear: 2026, submissions: 2,
+      baseE: [16102,20011,20052,21654,20176,19786,20132.49,18280.9,18374.99,16550.04,18705.72,18487.87],
+      currE: [21707,22575,23262,22298,28563,18238,23629,23979,24449,0,0,0],
+      baseDiesel: 0, currDiesel: 0,
+      baseW: [326,307,315,380,316,370,439,378,446,463,722,463],
+      currW: [1577,1496,1496,1496,519,788,467,609,464,385,0,0],
+      baseSisa: [0,0,0,0,0,0,0,0,0,0,0,0], baseKitar: [0,0,0,0,0,0,0,0,0,0,0,0],
+      currSisa: [0,0,0,0,0,0,0,0,0,0,0,0], currKitar: [0,0,0,0,0,0,0,0,0,0,0,0],
+      baseH: { hutan: 0, land: 0, air: 0, pokok: 25 }, currH: { hutan: 0, land: 0, air: 0, pokok: 12 },
+      baseM: { petrol: 3999.788, diesel: 0, cng: 0, ev: 0 },
+      currM: { petrol: 4082.375, diesel: 0, cng: 0, ev: 0 },
+      repBase: 168191.39, repCurr: 156570.92, repVarText: '-6.9% (Menurun)', repVarNum: -6.9,
+      quality: 'Warning', unitErrorE: false,
+      flags: ['HIGHEST ELECTRICITY GROWTH (+19.6% matched-month); May 2026 peaked at 28,563 kWh (+41.6% YoY).', 'Water jumped +148.6% (3,740 -> 9,297 m3 over 10m), with suspiciously identical 1,496 m3 in Feb, Mar, Apr 2026.', 'Tree count fell from 25 to 12; earlier 25/11 row had 7,681 L genset diesel removed in 9/12 update.'],
+      actions: ['Investigate Jan-Apr 2026 water spike (~1,500 m3/mo vs ~330 m3/mo in 2025) -- check for SADA burst/leak or estimated billing.', 'Audit May-Sep 2026 electricity increase (+19.6% YoY).', 'Enter Oct-Dec 2026 electricity, Nov-Dec water, and solid waste data.']
+    },
+    {
+      id: 'ayer_hangat', row: 14, ts: '9/12/2026 17:52:05', district: 'Langkawi', name: 'KK Ayer Hangat',
+      pbt: '', no_lcc: '', pop_asas: '', pop_semasa: '', baseYear: 2025, currYear: 2026, submissions: 2,
+      baseE: [32044,31555,36431,37050,34467,33107,35028,29706,28854,34516,34035,37259],
+      currE: [35120,32439,40857,45191,36584,40159,40916,43395,40728,0,0,0],
+      baseDiesel: 0, currDiesel: 0,
+      baseW: [0,0,0,0,0,0,0,0,0,0,0,0],
+      currW: [943,1085,1236,1125,698,296,187,303,367,279,326,0],
+      baseSisa: [0,0,0,0,0,0,0,0,0,0,0,0], baseKitar: [0,0,0,0,0,0,0,0,0,0,0,0],
+      currSisa: [0,0,0,0,0,0,0,0,0,0,0,0], currKitar: [0,0,0,0,0,0,0,0,0,0,0,0],
+      baseH: { hutan: 0, land: 0, air: 0, pokok: 15 }, currH: { hutan: 0, land: 0, air: 0, pokok: 15 },
+      baseM: { petrol: 5411.09, diesel: 0, cng: 0, ev: 0 },
+      currM: { petrol: 0, diesel: 0, cng: 0, ev: 0 },
+      repBase: 290800.78, repCurr: 249507.42, repVarText: '-14.2% (Menurun)', repVarNum: -14.2,
+      quality: 'Warning', unitErrorE: false,
+      flags: ['#1 LARGEST EMITTER IN KEDAH: 290.8 tCO2e baseline; 9-month 2026 electricity surged +19.2% (annualized run-rate ~473,852 kWh / 328.9 tCO2e!).', '2025 baseline water is 0 while 2026 reports 6,845 m3 (11m), and 2026 mobility petrol is 0 vs 5,411 L in 2025.', 'Earlier 25/11 row had 1,282.69 L genset diesel removed in 9/12 update; waste & PBT missing.'],
+      actions: ['Prioritize solar PV / chiller / lighting retrofit -- KK Ayer Hangat alone is 18.8% of total cohort baseline.', 'Supply 2025 SADA water bills & 2026 vehicle petrol logs for fair YoY comparison.', 'Remove superseded 25/11 row.']
+    },
+    {
+      id: 'taman_intan', row: 15, ts: '9/12/2026 18:10:50', district: 'Kuala Muda', name: 'KK Taman Intan',
+      pbt: 'Majlis Perbandaran Sungai Petani', no_lcc: '', pop_asas: '', pop_semasa: '', baseYear: 2025, currYear: 2026, submissions: 2,
+      baseE: [1142.71,1043.45,1047.02,1110.41,1146.55,1147.17,1097.62,1237.37,997.33,1017.38,956.06,923.64],
+      currE: [994.23,1031.91,941.25,1212.27,1496.05,1222.46,1254.63,126.21,1307.17,1416.07,0,0],
+      baseDiesel: 0, currDiesel: 0,
+      baseW: [1035,602,1132,1074,1279,1141,1156,1772,1506,1293,1103,1390],
+      currW: [1317,2065,0,870,970,1400,1170,1235,1366,0,0,0],
+      baseSisa: [0,0,0,0,0,0,0,0,0,0,0,0], baseKitar: [0,0,0,0,0,0,0,0,0,0,0,0],
+      currSisa: [0,0,0,0,0,0,0,0,0,0,0,0], currKitar: [0,0,0,0,0,0,0,0,0,0,0,0],
+      baseH: { hutan: 0, land: 0, air: 0, pokok: 12 }, currH: { hutan: 0, land: 0, air: 0, pokok: 8 },
+      baseM: { petrol: 1422.059, diesel: 3692.35, cng: 0, ev: 0 },
+      currM: { petrol: 1685.974, diesel: 1286.291, cng: 0, ev: 0 },
+      repBase: 27844.79, repCurr: 18751.42, repVarText: '-32.7% (Menurun)', repVarNum: -32.7,
+      quality: 'Warning', unitErrorE: false,
+      flags: ['Very low electricity (~1,100 kWh/mo; small rented/annex unit?) with a 10x dip in Aug 2026 (126.21 kWh) -- verify RM vs kWh or meter issue.', 'Mar 2026 water is 0 (missed entry) between Feb (2,065 m3) and Apr (870 m3).', '9/12 update fixed the 25/11 diesel double-counting (5,219 L & 4,723 L had been in BOTH genset and mobility!).'],
+      actions: ['Verify Aug 2026 electricity (126.21 kWh) and whether TNB values are kWh or RM.', 'Fill missing Mar 2026 & Oct-Dec 2026 water bills and Nov-Dec electricity.', 'Add solid waste data and confirm tree count drop (12 -> 8).']
+    }
+  ];
+
+  const SUPERSEDED = [
+    { clinic: 'KK Serdang', row: 1, ts: '21/7/2026 15:22:56', base: 96498.11, curr: 39931.37, varTxt: '58.60%', note: '6m 2026 kWh (57,538); 2025 kWh=112,227; 2025 diesel=4,600.77 L; 2026 fuel=0; water=0' },
+    { clinic: 'KK Serdang', row: 7, ts: '25/11/2026 16:34:08', base: 151447.07, curr: 125448.82, varTxt: '-17.2% (Menurun)', note: '9m 2026 kWh (164,434); 2025 kWh jumped to 200,059; diesel put in genset (4,601 & 4,136 L), mobility=0' },
+    { clinic: 'KK Serdang (Latest)', row: 12, ts: '9/12/2026 16:56:48', base: 180598.61, curr: 128723.20, varTxt: '-28.7% (Menurun)', note: 'Added water (1,460/1,208 m3) & 10 trees; moved diesel to mobility & raised 2025 diesel to 12,872 L' },
+    { clinic: 'KK Kupang', row: 4, ts: '25/11/2026 15:38:05', base: 179495.63, curr: 144837.80, varTxt: '-19.3% (Menurun)', note: 'Had 7,681.17 L in 2025 genset diesel; water=0; mobility=0; trees=0' },
+    { clinic: 'KK Kupang (Latest)', row: 13, ts: '9/12/2026 17:38:40', base: 168191.39, curr: 156570.92, varTxt: '-6.9% (Menurun)', note: 'Removed genset diesel; added water (4,925/9,297 m3), petrol (~4,000 L), and 25->12 trees' },
+    { clinic: 'KK Ayer Hangat', row: 5, ts: '25/11/2026 15:54:57', base: 283926.66, curr: 246639.97, varTxt: '-13.1% (Menurun)', note: 'Had 1,282.69 L in 2025 genset diesel; water=0; mobility=0; trees=0' },
+    { clinic: 'KK Ayer Hangat (Latest)', row: 14, ts: '9/12/2026 17:52:05', base: 290800.78, curr: 249507.42, varTxt: '-14.2% (Menurun)', note: 'Removed genset diesel; added 2026 water (6,845 m3), 2025 petrol (5,411 L), and 15 trees' },
+    { clinic: 'KK Taman Intan', row: 6, ts: '25/11/2026 16:31:49', base: 45622.76, curr: 45207.65, varTxt: '-0.9% (Menurun)', note: 'BUG: Double-counted diesel (5,218.65 L & 4,722.88 L) in BOTH genset AND vehicle mobility!' },
+    { clinic: 'KK Taman Intan (Latest)', row: 15, ts: '9/12/2026 18:10:50', base: 27844.79, curr: 18751.42, varTxt: '-32.7% (Menurun)', note: 'Fixed diesel double-count & updated water (Mar 2026=0); 12->8 trees' }
+  ];
+
+  function sum(arr) { return arr.reduce((a, b) => a + b, 0); }
+  function missingMonthsLabel(arr) {
+    const missIdx = [];
+    for (let i = 0; i < 12; i++) { if (!arr[i] || arr[i] <= 0) missIdx.push(i); }
+    if (missIdx.length === 0) return 'None';
+    if (missIdx.length === 12) return 'All 12m (Jan-Dis)';
+    const labels = [];
+    let start = missIdx[0], prev = missIdx[0];
+    for (let k = 1; k <= missIdx.length; k++) {
+      if (k < missIdx.length && missIdx[k] === prev + 1) {
+        prev = missIdx[k];
+      } else {
+        labels.push(start === prev ? MONTHS[start] : MONTHS[start] + '-' + MONTHS[prev]);
+        if (k < missIdx.length) { start = missIdx[k]; prev = missIdx[k]; }
+      }
+    }
+    return labels.join(', ') + ' (' + missIdx.length + 'm)';
+  }
+
+  function enrichClinic(c) {
+    const baseEkWh = sum(c.baseE), currEkWh = sum(c.currE);
+    const baseWm3 = sum(c.baseW), currWm3 = sum(c.currW);
+    const baseSisaKg = sum(c.baseSisa), baseKitarKg = sum(c.baseKitar);
+    const currSisaKg = sum(c.currSisa), currKitarKg = sum(c.currKitar);
+
+    let eMonths = 0, baseEMatched = 0, wMonths = 0, baseWMonths = 0, baseWMatched = 0, currSisaMonths = 0;
+    for (let i = 0; i < 12; i++) {
+      if (c.currE[i] > 0) { eMonths++; baseEMatched += c.baseE[i]; }
+      if (c.currW[i] > 0) { wMonths++; baseWMatched += c.baseW[i]; }
+      if (c.baseW[i] > 0) { baseWMonths++; }
+      if (c.currSisa[i] > 0) { currSisaMonths++; }
+    }
+    const matchedEPct = baseEMatched > 0 ? ((currEkWh - baseEMatched) / baseEMatched) * 100 : 0;
+    const matchedWPct = (baseWMatched > 0 && currWm3 > 0) ? ((currWm3 - baseWMatched) / baseWMatched) * 100 : null;
+    const annualE_kWh = eMonths > 0 ? (currEkWh / eMonths) * 12 : 0;
+    const annualW_m3 = wMonths > 0 ? (currWm3 / wMonths) * 12 : 0;
+
+    const bE = baseEkWh * EF.e, cE = currEkWh * EF.e, aE = annualE_kWh * EF.e;
+    const bD = c.baseDiesel * EF.d, cD = c.currDiesel * EF.d;
+    const bW = baseWm3 * EF.w, cW = currWm3 * EF.w, aW = annualW_m3 * EF.w;
+    const bS = (baseSisaKg - baseKitarKg) * EF.waste;
+    const cS = (currSisaKg - currKitarKg) * EF.waste;
+    const aS = eMonths > 0 ? (cS / eMonths) * 12 : cS;
+    const bM = c.baseM.petrol * EF.p + c.baseM.diesel * EF.d;
+    const cM = c.currM.petrol * EF.p + c.currM.diesel * EF.d;
+    const aM = cM;
+    const bGRaw = -(c.baseH.hutan * EF.hHutanRaw + c.baseH.land * EF.hLandRaw + c.baseH.pokok * EF.hPokokRaw);
+    const cGRaw = -(c.currH.hutan * EF.hHutanRaw + c.currH.land * EF.hLandRaw + c.currH.pokok * EF.hPokokRaw);
+    const bGFix = bGRaw * 1000, cGFix = cGRaw * 1000;
+
+    const reconBase = bE + bD + bW + bS + bM + bGRaw;
+    const reconCurr = cE + cD + cW + cS + cM + cGRaw;
+    const fixBase = c.repBase - bGRaw + bGFix;
+    const fixCurr = c.repCurr - cGRaw + cGFix;
+    const annualNormCurr = aE + cD + aW + aS + aM + cGRaw;
+    const annualNormGreen = aE + cD + aW + aS + aM + cGFix;
+
+    const missECount = 12 - eMonths;
+    const missBaseWCount = 12 - baseWMonths;
+    const missCurrWCount = 12 - wMonths;
+    const missWasteCount = 12 - currSisaMonths;
+    const hasMobB = (bM + bD) > 0 ? 1 : 0;
+    const hasMobC = (cM + cD) > 0 ? 1 : 0;
+    const hasGreen = (c.currH.hutan + c.currH.land + c.currH.pokok) > 0 ? 1 : 0;
+    const hasPbt = c.pbt ? 1 : 0;
+    const hasLcc = c.no_lcc ? 1 : 0;
+    const hasPopA = c.pop_asas ? 1 : 0;
+    const hasPopC = c.pop_semasa ? 1 : 0;
+    const compScore = eMonths + baseWMonths + wMonths + currSisaMonths + hasMobB + hasMobC + hasGreen + hasPbt + hasLcc + hasPopA + hasPopC;
+    const compPct = (compScore / 55) * 100;
+
+    const missMetaList = [];
+    if (!c.no_lcc) missMetaList.push('no_lcc');
+    if (!c.pop_asas) missMetaList.push('pop_asas');
+    if (!c.pop_semasa) missMetaList.push('pop_semasa');
+    if (!c.pbt) missMetaList.push('pbt');
+
+    const missScopeList = [];
+    if (currSisaMonths === 0 && currKitarKg === 0) missScopeList.push('Waste (Base & 2026)');
+    else if (currSisaMonths === 0) missScopeList.push('Solid Waste (0; Recycle only)');
+    if (bM === 0 && cM === 0) missScopeList.push('Mobility (Base & 2026)');
+    else if (cM === 0) missScopeList.push('Mobility 2026');
+    if (!hasGreen) missScopeList.push('Greenery / Trees');
+
+    return {
+      ...c,
+      baseEkWh, currEkWh, baseWm3, currWm3, eMonths, wMonths, baseWMonths, currSisaMonths,
+      baseEMatched, baseWMatched, matchedEPct, matchedWPct, annualE_kWh, annualW_m3,
+      scopesB: { e: bE, d: bD, w: bW, s: bS, m: bM, gRaw: bGRaw, gFix: bGFix },
+      scopesC: { e: cE, d: cD, w: cW, s: cS, m: cM, gRaw: cGRaw, gFix: cGFix },
+      scopesA: { e: aE, d: cD, w: aW, s: aS, m: aM, gRaw: cGRaw, gFix: cGFix },
+      reconBase, reconCurr, fixBase, fixCurr, annualNormCurr, annualNormGreen,
+      deltaReconB: Math.abs(reconBase - c.repBase),
+      deltaReconC: Math.abs(reconCurr - c.repCurr),
+      missECount, missBaseWCount, missCurrWCount, missWasteCount,
+      missELabel: missingMonthsLabel(c.currE),
+      missBaseWLabel: missingMonthsLabel(c.baseW),
+      missCurrWLabel: missingMonthsLabel(c.currW),
+      missWasteLabel: missingMonthsLabel(c.currSisa),
+      missMetaList, missScopeList, hasGreen, compScore, compPct
+    };
+  }
+
+  const DATA = CLINICS.map(enrichClinic);
+  let activeMode = 'raw';
+  let activeTab = 'overview';
+  let activeMissingDomain = 'currE';
+  let selectedId = 'ayer_hangat';
+  let searchQuery = '';
+
+  const fmtKg = (v) => (v / 1000).toFixed(2) + ' t';
+  const fmtNum = (v, d = 1) => Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const fmtPct = (v) => (v > 0 ? '+' : '') + v.toFixed(1) + '%';
+
+  function getTotals() {
+    const sumField = (fn) => DATA.reduce((acc, c) => acc + fn(c), 0);
+    const repB = sumField(c => c.repBase), repC = sumField(c => c.repCurr);
+    const fixB = sumField(c => c.fixBase), fixC = sumField(c => c.fixCurr);
+    const annC = sumField(c => c.annualNormCurr), annGreenC = sumField(c => c.annualNormGreen);
+    const eB = sumField(c => c.scopesB.e), eC = sumField(c => c.scopesC.e), eA = sumField(c => c.scopesA.e);
+    const gFixB = sumField(c => c.scopesB.gFix), gFixC = sumField(c => c.scopesC.gFix), gRawC = sumField(c => c.scopesC.gRaw);
+    const cleanMatchedBaseE = DATA.filter(c => !c.unitErrorE).reduce((a, c) => a + c.baseEMatched, 0);
+    const cleanMatchedCurrE = DATA.filter(c => !c.unitErrorE).reduce((a, c) => a + c.currEkWh, 0);
+    const cleanMatchedPct = ((cleanMatchedCurrE - cleanMatchedBaseE) / cleanMatchedBaseE) * 100;
+    const maxReconErr = Math.max(...DATA.map(c => Math.max(c.deltaReconB, c.deltaReconC)));
+    const missEMonthsTot = sumField(c => c.missECount);
+    const missCurrWMonthsTot = sumField(c => c.missCurrWCount);
+    const missWasteClinics = DATA.filter(c => c.currSisaMonths === 0).length;
+    const missPbtClinics = DATA.filter(c => !c.pbt).length;
+    const missGreenClinics = DATA.filter(c => !c.hasGreen).length;
+    const missWaterFullOrBase = DATA.filter(c => c.baseWMonths === 0).length;
+    const avgCompPct = sumField(c => c.compPct) / DATA.length;
+    return {
+      repB, repC, fixB, fixC, annC, annGreenC, eB, eC, eA, gFixB, gFixC, gRawC,
+      cleanMatchedBaseE, cleanMatchedCurrE, cleanMatchedPct, maxReconErr,
+      missEMonthsTot, missCurrWMonthsTot, missWasteClinics, missPbtClinics, missGreenClinics, missWaterFullOrBase, avgCompPct
+    };
+  }
+
+  function renderHeaderBannerAndKPIs() {
+    const t = getTotals();
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      const on = btn.dataset.mode === activeMode;
+      btn.className = 'mode-btn px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ' +
+        (on ? 'bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]');
+    });
+
+    const banner = document.getElementById('mode-banner');
+    let kpis = [];
+    if (activeMode === 'raw') {
+      banner.innerHTML = '<span><strong>Mode 1 — Raw Reported:</strong> Exact totals as calculated by Borang LCC 2030 (comparing 12m baseline vs. 6&ndash;11m 2026 partial year, Alor Janggus column shift repaired).</span><span class="font-semibold text-[var(--warning)]">Caution: Partial-year bias &amp; 1,000&times; greenery bug active</span>';
+      const rawVar = ((t.repC - t.repB) / t.repB) * 100;
+      kpis = [
+        { label: 'Total Reported Footprint', main: fmtNum(t.repB/1000, 1) + ' &rarr; ' + fmtNum(t.repC/1000, 1) + ' tCO&#8322;e', sub: fmtPct(rawVar) + ' apparent drop (partial year)', badge: 'Raw Sum', tone: 'text-[var(--chart-2)]' },
+        { label: 'Electricity Dominance', main: '89.8% &rarr; 93.2%', sub: fmtNum(t.eB/1000, 1) + ' t Base | ' + fmtNum(t.eC/1000, 1) + ' t Curr', badge: 'Scope 2', tone: 'text-[var(--chart-1)]' },
+        { label: 'Matched-Month Reality', main: '6 / 10 Clinics Up', sub: fmtPct(t.cleanMatchedPct) + ' clean-cohort kWh (excl. Teloi Timur)', badge: 'Audit Alert', tone: 'text-[var(--error)]' },
+        { label: 'Data Completeness Avg', main: t.avgCompPct.toFixed(0) + '% Complete', sub: t.missEMonthsTot + '/120 2026 E months &amp; ' + t.missWasteClinics + '/10 waste missing', badge: 'Missing Gaps', tone: 'text-[var(--warning)]' }
+      ];
+    } else if (activeMode === 'matched') {
+      banner.innerHTML = '<span><strong>Mode 2 — Matched-Month Normalized:</strong> Compares identical 2026 active calendar months against baseline and projects 12-month annualized 2026 electricity &amp; water run-rates.</span><span class="font-semibold text-[var(--error)]">6 of 10 clinics rose in matched-month kWh (clean cohort ' + fmtPct(t.cleanMatchedPct) + ')</span>';
+      const annVar = ((t.annC - t.repB) / t.repB) * 100;
+      kpis = [
+        { label: 'Annualized 2026 Projection', main: fmtNum(t.repB/1000, 1) + ' &rarr; ' + fmtNum(t.annC/1000, 1) + ' tCO&#8322;e', sub: fmtPct(annVar) + ' (skewed by partial fuel &amp; Teloi Timur)', badge: '12m Run-Rate', tone: 'text-[var(--foreground)]' },
+        { label: 'Clean Matched Electricity', main: fmtPct(t.cleanMatchedPct) + ' kWh', sub: fmtNum(t.cleanMatchedBaseE/1000, 1) + ' &rarr; ' + fmtNum(t.cleanMatchedCurrE/1000, 1) + ' MWh (9 clean)', badge: 'Apples-to-Apples', tone: 'text-[var(--error)]' },
+        { label: 'Top Surge Clinics (kWh)', main: '+19.6% / +19.2%', sub: 'KK Kupang (+19.6%) &amp; KK Ayer Hangat (+19.2%)', badge: 'Action Needed', tone: 'text-[var(--error)]' },
+        { label: 'Annualized Electricity CO&#8322;e', main: fmtNum(t.eA/1000, 1) + ' tCO&#8322;e', sub: 'vs ' + fmtNum(t.eB/1000, 1) + ' t Base (' + fmtPct(((t.eA-t.eB)/t.eB)*100) + ')', badge: 'Projected 12m', tone: 'text-[var(--chart-1)]' }
+      ];
+    } else {
+      banner.innerHTML = '<span><strong>Mode 3 — Greenery-Corrected (1,000&times; Fix):</strong> Applies MGTC kgCO&#8322;e sequestration (-14,280/ha forest, -2,620/ha landscape, -40/tree) instead of buggy tCO&#8322;e numbers.</span><span class="font-semibold text-[var(--success)]">Recovers ' + fmtNum(Math.abs(t.gFixC)/1000, 2) + ' tCO&#8322;e/yr in valid carbon sinks</span>';
+      const fixVar = ((t.fixC - t.fixB) / t.fixB) * 100;
+      kpis = [
+        { label: 'Greenery-Corrected Totals', main: fmtNum(t.fixB/1000, 1) + ' &rarr; ' + fmtNum(t.fixC/1000, 1) + ' tCO&#8322;e', sub: fmtPct(fixVar) + ' net (partial 2026 + full sink)', badge: '1,000&times; Fixed', tone: 'text-[var(--success)]' },
+        { label: 'Recovered 2026 Carbon Sink', main: fmtNum(t.gFixC/1000, 2) + ' tCO&#8322;e', sub: 'vs ' + fmtNum(t.gRawC/1000, 3) + ' t credited by form', badge: '+51.4 t Restored', tone: 'text-[var(--success)]' },
+        { label: '#1 Sink Beneficiary (KK Naka)', main: '-69.8% Net Drop', sub: '55.2 t &rarr; 16.7 tCO&#8322;e (2026) with -38.57 t sink', badge: 'KK Naka', tone: 'text-[var(--success)]' },
+        { label: 'Corrected Baseline Offset', main: fmtNum(Math.abs(t.gFixB)/1000, 2) + ' tCO&#8322;e', sub: '3.25% of gross baseline neutralized by greenery', badge: '6 Clinics w/ Trees', tone: 'text-[var(--chart-2)]' }
+      ];
+    }
+
+    document.getElementById('kpi-grid').innerHTML = kpis.map(k => `
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col justify-between gap-2 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium text-[var(--muted-foreground)]">${k.label}</span>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] shrink-0">${k.badge}</span>
+        </div>
+        <div class="text-lg sm:text-xl font-bold tracking-tight ${k.tone}">${k.main}</div>
+        <div class="text-xs text-[var(--muted-foreground)]">${k.sub}</div>
+      </div>
+    `).join('');
+
+    document.getElementById('integrity-badge').textContent = 'Audit check: max reconstruction diff = ' + t.maxReconErr.toFixed(4) + ' kgCO2e';
+  }
+
+  function renderMissingSpotlight() {
+    const t = getTotals();
+    const cards = [
+      { count: '10 / 10', label: 'Missing LCC ID & Population', sub: '`no_lcc`, `pop_asas`, `pop_semasa` 100% blank' },
+      { count: t.missWasteClinics + ' / 10', label: 'Missing 2026 Solid Waste', sub: '7 clinics all 0; KK Naka recycling only' },
+      { count: t.missPbtClinics + ' / 10', label: 'Missing PBT Authority', sub: 'Blank on latest Pendang, Alor Janggus, Serdang, Kupang, Ayer Hangat' },
+      { count: t.missEMonthsTot + ' / 120', label: 'Missing 2026 Electricity Months', sub: '22.5% of clinic-months (6-11m reported)' },
+      { count: t.missWaterFullOrBase + ' / 10', label: 'Missing Baseline/All Water', sub: 'Pendang & Alor Janggus (all 0); Ayer Hangat (2025=0)' },
+      { count: t.missGreenClinics + ' / 10', label: 'Missing Greenery / Trees', sub: 'Pendang, Alor Janggus, Teloi Timur report 0' }
+    ];
+    document.getElementById('missing-spotlight').innerHTML = `
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--error)]">Missing Data Spotlight — Action Required Before Final Submission</div>
+          <h2 class="text-base font-bold text-[var(--foreground)]">Critical Gaps Across Mandatory LCC Fields, Monthly Bills &amp; Scopes</h2>
+        </div>
+        <button id="goto-missing-btn" class="no-print px-3.5 py-2 rounded-lg bg-[var(--error)] text-white text-xs font-semibold cursor-pointer hover:opacity-90 shrink-0">
+          Inspect Month-by-Month Missing Data &rarr;
+        </button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        ${cards.map(c => `
+          <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-[var(--foreground)]">${c.label}</span>
+              <span class="text-sm font-bold font-mono text-[var(--error)]">${c.count}</span>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)]">${c.sub}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    document.getElementById('goto-missing-btn').addEventListener('click', () => switchTab('missing'));
+  }
+
+  function renderDivergingChart() {
+    const container = document.getElementById('chart-diverging');
+    const W = 880, rowH = 38, padL = 170, padR = 130, padT = 28, padB = 26;
+    const H = padT + DATA.length * rowH + padB;
+    const minV = -105, maxV = 30;
+    const xPos = (v) => padL + ((v - minV) / (maxV - minV)) * (W - padL - padR);
+    const x0 = xPos(0);
+
+    const sorted = [...DATA].sort((a, b) => b.matchedEPct - a.matchedEPct);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[680px] h-auto select-none">`;
+    [-100, -75, -50, -25, 0, 20].forEach(tick => {
+      const x = xPos(tick);
+      svg += `<line x1="${x}" y1="${padT - 8}" x2="${x}" y2="${H - padB}" stroke="var(--border)" stroke-width="${tick === 0 ? 1.5 : 1}" stroke-dasharray="${tick === 0 ? '' : '3 3'}" />`;
+      svg += `<text x="${x}" y="${padT - 12}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${tick > 0 ? '+' : ''}${tick}%</text>`;
+    });
+
+    sorted.forEach((c, idx) => {
+      const y = padT + idx * rowH;
+      const repV = c.repVarNum;
+      const matchV = c.matchedEPct;
+      const rx1 = Math.min(xPos(repV), x0), rw = Math.abs(x0 - xPos(repV));
+      const mx1 = Math.min(xPos(matchV), x0), mw = Math.max(2, Math.abs(xPos(matchV) - x0));
+      const mColor = c.unitErrorE ? 'var(--warning)' : (matchV > 0.5 ? 'var(--error)' : (matchV < -0.5 ? 'var(--success)' : 'var(--muted-foreground)'));
+
+      svg += `<g class="cursor-pointer clinic-jump" data-id="${c.id}">`;
+      svg += `<rect x="0" y="${y}" width="${W}" height="${rowH - 2}" rx="4" fill="transparent" />`;
+      svg += `<text x="${padL - 10}" y="${y + 21}" text-anchor="end" fill="var(--foreground)" font-size="12" font-weight="600">${c.name}</text>`;
+      svg += `<rect x="${rx1}" y="${y + 5}" width="${rw}" height="11" rx="2" fill="var(--chart-2)" opacity="0.85" />`;
+      svg += `<rect x="${mx1}" y="${y + 19}" width="${mw}" height="11" rx="2" fill="${mColor}" />`;
+      const lblText = (c.unitErrorE ? '-99.0% (100x Err!)' : fmtPct(matchV)) + `  [Rep: ${repV.toFixed(1)}%]`;
+      svg += `<text x="${W - padR + 8}" y="${y + 22}" text-anchor="start" fill="${mColor}" font-size="12" font-weight="600">${lblText}</text>`;
+      svg += `</g>`;
+    });
+
+    svg += `</svg>`;
+    container.innerHTML = svg;
+    container.querySelectorAll('.clinic-jump').forEach(el => {
+      el.addEventListener('click', () => { selectedId = el.dataset.id; switchTab('deepdive'); });
+    });
+  }
+
+  function renderStackedChart() {
+    const titleEl = document.getElementById('stacked-title');
+    const subEl = document.getElementById('stacked-sub');
+    if (activeMode === 'raw') {
+      titleEl.textContent = 'Clinic Footprint by Scope — Raw Reported (tCO2e)';
+      subEl.textContent = 'Top bar: Baseline (12m) | Bottom bar: Current 2026 (6-11m partial year).';
+    } else if (activeMode === 'matched') {
+      titleEl.textContent = 'Clinic Footprint — Baseline vs. Annualized 2026 Run-Rate (tCO2e)';
+      subEl.textContent = 'Electricity & water scaled to 12 months based on active reporting months.';
+    } else {
+      titleEl.textContent = 'Clinic Footprint — Greenery-Corrected (1,000x Fix, tCO2e)';
+      subEl.textContent = 'Green bars left of 0 show true forest/landscape/tree sequestration credit.';
+    }
+
+    const sorted = [...DATA].sort((a, b) => b.repBase - a.repBase);
+    const W = 640, rowH = 42, padL = 135, padR = 65, padT = 24, padB = 22;
+    const H = padT + sorted.length * rowH + padB;
+    const minV = activeMode === 'greenery' ? -45 : 0;
+    const maxV = 360;
+    const xPos = (tVal) => padL + ((tVal - minV) / (maxV - minV)) * (W - padL - padR);
+    const x0 = xPos(0);
+
+    let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[540px] h-auto select-none">`;
+    const ticks = activeMode === 'greenery' ? [-40, 0, 100, 200, 300] : [0, 100, 200, 300];
+    ticks.forEach(tk => {
+      const x = xPos(tk);
+      svg += `<line x1="${x}" y1="${padT - 6}" x2="${x}" y2="${H - padB}" stroke="var(--border)" stroke-width="${tk === 0 ? 1.5 : 1}" stroke-dasharray="${tk === 0 ? '' : '3 3'}" />`;
+      svg += `<text x="${x}" y="${padT - 10}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${tk}t</text>`;
+    });
+
+    function drawBar(y, h, sc, opacity, showGreenFix) {
+      const segs = [
+        { v: sc.e / 1000, c: 'var(--chart-1)' },
+        { v: sc.m / 1000, c: 'var(--chart-3)' },
+        { v: sc.w / 1000, c: 'var(--chart-4)' },
+        { v: Math.max(0, (sc.d + sc.s) / 1000), c: 'var(--chart-5)' }
+      ];
+      let curX = x0;
+      segs.forEach(s => {
+        if (s.v <= 0) return;
+        const w = xPos(s.v) - x0;
+        svg += `<rect x="${curX}" y="${y}" width="${Math.max(1, w)}" height="${h}" fill="${s.c}" opacity="${opacity}" />`;
+        curX += w;
+      });
+      if (showGreenFix && sc.gFix < -10) {
+        const gw = x0 - xPos(sc.gFix / 1000);
+        svg += `<rect x="${xPos(sc.gFix / 1000)}" y="${y}" width="${gw}" height="${h}" fill="var(--success)" opacity="${opacity}" />`;
+      }
+      return curX;
+    }
+
+    sorted.forEach((c, idx) => {
+      const y = padT + idx * rowH;
+      const scCurr = activeMode === 'matched' ? c.scopesA : c.scopesC;
+      const showG = activeMode === 'greenery';
+      svg += `<g class="cursor-pointer clinic-jump2" data-id="${c.id}">`;
+      svg += `<text x="${padL - 8}" y="${y + 22}" text-anchor="end" fill="var(--foreground)" font-size="12" font-weight="600">${c.name}</text>`;
+      const endB = drawBar(y + 5, 11, c.scopesB, 0.45, showG);
+      const endC = drawBar(y + 19, 12, scCurr, 1.0, showG);
+      const valB = showG ? c.fixBase / 1000 : c.repBase / 1000;
+      const valC = activeMode === 'matched' ? c.annualNormCurr / 1000 : (showG ? c.fixCurr / 1000 : c.repCurr / 1000);
+      svg += `<text x="${Math.max(endB, endC) + 6}" y="${y + 23}" fill="var(--muted-foreground)" font-size="12">${valB.toFixed(0)}&rarr;${valC.toFixed(0)}t</text>`;
+      svg += `</g>`;
+    });
+
+    svg += `</svg>`;
+    const el = document.getElementById('chart-stacked');
+    el.innerHTML = svg;
+    el.querySelectorAll('.clinic-jump2').forEach(node => {
+      node.addEventListener('click', () => { selectedId = node.dataset.id; switchTab('deepdive'); });
+    });
+  }
+
+  function renderDonut() {
+    const t = getTotals();
+    const sumS = (key) => DATA.reduce((a, c) => a + (activeMode === 'matched' ? c.scopesA[key] : c.scopesC[key]), 0);
+    const e = activeMode === 'raw' ? t.eB : sumS('e');
+    const m = activeMode === 'raw' ? DATA.reduce((a, c) => a + c.scopesB.m, 0) : sumS('m');
+    const w = activeMode === 'raw' ? DATA.reduce((a, c) => a + c.scopesB.w, 0) : sumS('w');
+    const other = activeMode === 'raw' ? DATA.reduce((a, c) => a + c.scopesB.d + c.scopesB.s, 0) : sumS('d') + sumS('s');
+    const gross = e + m + w + Math.max(0, other);
+
+    document.getElementById('donut-sub').textContent = activeMode === 'raw'
+      ? 'Baseline gross emissions (1,548.9 tCO2e)'
+      : (activeMode === 'matched' ? 'Annualized 2026 projection (' + (gross/1000).toFixed(1) + ' tCO2e)' : '2026 gross emissions before -51.5 t greenery sink');
+
+    const slices = [
+      { label: 'Electricity', val: e, color: 'var(--chart-1)' },
+      { label: 'Vehicle Mobility', val: m, color: 'var(--chart-3)' },
+      { label: 'Water Supply', val: w, color: 'var(--chart-4)' },
+      { label: 'Genset & Waste', val: Math.max(0, other), color: 'var(--chart-5)' }
+    ];
+
+    const cx = 100, cy = 100, r = 72, sw = 24, circ = 2 * Math.PI * r;
+    let offset = 0, arcs = '';
+    slices.forEach(s => {
+      const frac = gross > 0 ? s.val / gross : 0;
+      const dash = frac * circ;
+      arcs += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.color}" stroke-width="${sw}" stroke-dasharray="${dash} ${circ}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})" />`;
+      offset += dash;
+    });
+
+    const ePct = gross > 0 ? (e / gross) * 100 : 0;
+    document.getElementById('chart-donut').innerHTML = `
+      <svg viewBox="0 0 200 200" class="w-44 h-44 select-none">
+        ${arcs}
+        <text x="100" y="96" text-anchor="middle" fill="var(--foreground)" font-size="20" font-weight="700">${ePct.toFixed(1)}%</text>
+        <text x="100" y="114" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Electricity</text>
+      </svg>
+      <div class="w-full space-y-2 mt-2">
+        ${slices.map(s => `
+          <div class="flex items-center justify-between text-xs border-b border-[var(--card-border)] pb-1">
+            <span class="inline-flex items-center gap-2 text-[var(--foreground)]"><span class="w-2.5 h-2.5 rounded-sm" style="background:${s.color}"></span>${s.label}</span>
+            <span class="font-mono text-[var(--muted-foreground)]">${fmtNum(s.val/1000, 1)} t (${((s.val/gross)*100).toFixed(1)}%)</span>
+          </div>
+        `).join('')}
+        ${activeMode === 'greenery' ? `
+          <div class="flex items-center justify-between text-xs pt-1 text-[var(--success)] font-semibold">
+            <span>Corrected Greenery Sink</span>
+            <span class="font-mono">${fmtNum(t.gFixC/1000, 2)} tCO&#8322;e</span>
+          </div>` : ''}
+      </div>
+    `;
+  }
+
+  function renderHeatmap() {
+    function cellBadge(label, status) {
+      const cls = status === 'ok' ? 'bg-[var(--success)] text-white'
+        : status === 'warn' ? 'bg-[var(--warning)] text-black'
+        : status === 'err' ? 'bg-[var(--error)] text-white'
+        : 'bg-[var(--secondary)] text-[var(--muted-foreground)] border border-[var(--border)]';
+      return `<span class="inline-block px-2 py-0.5 rounded text-xs font-medium whitespace-nowrap ${cls}">${label}</span>`;
+    }
+
+    const rowsHtml = DATA.map(c => {
+      const eCell = c.unitErrorE ? cellBadge('100x Err (' + c.eMonths + 'm)', 'err') : cellBadge(c.eMonths + '/12m', 'warn');
+      const wCell = c.currWm3 === 0 && c.baseWm3 === 0 ? cellBadge('0 (None)', 'none')
+        : (c.baseWm3 === 0 || c.wMonths < 10 ? cellBadge(c.wMonths + 'm Partial', 'warn') : cellBadge(c.wMonths + 'm OK', 'ok'));
+      const sCell = (sum(c.baseSisa) + sum(c.currSisa) + sum(c.currKitar)) === 0 ? cellBadge('0 (None)', 'none')
+        : (c.id === 'naka' ? cellBadge('Recycle Only', 'warn') : cellBadge(c.id === 'tunjang' ? '6m' : '11m', 'ok'));
+      const mCell = (c.scopesB.m + c.scopesC.m) === 0 ? cellBadge('0 (None)', 'none')
+        : (c.scopesC.m === 0 ? cellBadge('Base Only', 'warn') : cellBadge('Reported', 'ok'));
+      const gCell = !c.hasGreen ? cellBadge('0 (None)', 'none') : cellBadge('1,000x Bug', 'err');
+      const metaCell = c.csvShift ? cellBadge('Shift + No PBT', 'err')
+        : (c.pbt ? cellBadge('No LCC/Pop', 'warn') : cellBadge('No PBT/LCC/Pop', 'warn'));
+
+      return `
+        <tr class="border-b border-[var(--card-border)] hover:bg-[var(--content)] cursor-pointer heatmap-row" data-id="${c.id}">
+          <td class="py-2 pr-3 font-semibold text-xs text-[var(--foreground)] whitespace-nowrap">${c.name}<div class="text-xs font-normal text-[var(--muted-foreground)]">${c.district} · Base ${c.baseYear} (${c.compPct.toFixed(0)}%)</div></td>
+          <td class="py-2 px-2">${eCell}</td>
+          <td class="py-2 px-2">${wCell}</td>
+          <td class="py-2 px-2">${sCell}</td>
+          <td class="py-2 px-2">${mCell}</td>
+          <td class="py-2 px-2">${gCell}</td>
+          <td class="py-2 pl-2">${metaCell}</td>
+        </tr>
+      `;
+    }).join('');
+
+    document.getElementById('completeness-heatmap').innerHTML = `
+      <table class="w-full text-left border-collapse text-xs">
+        <thead>
+          <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+            <th class="py-2 pr-3 font-semibold">Clinic (Completeness)</th>
+            <th class="py-2 px-2 font-semibold">Electricity</th>
+            <th class="py-2 px-2 font-semibold">Water</th>
+            <th class="py-2 px-2 font-semibold">Waste / Recycle</th>
+            <th class="py-2 px-2 font-semibold">Mobility</th>
+            <th class="py-2 px-2 font-semibold">Greenery</th>
+            <th class="py-2 pl-2 font-semibold">Metadata / CSV</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    `;
+    document.querySelectorAll('.heatmap-row').forEach(r => {
+      r.addEventListener('click', () => { selectedId = r.dataset.id; switchTab('deepdive'); });
+    });
+  }
+
+  function renderMissingTab() {
+    const byComp = [...DATA].sort((a, b) => a.compPct - b.compPct);
+    document.getElementById('missing-scoreboard').innerHTML = byComp.map(c => {
+      const barColor = c.compPct < 45 ? 'var(--error)' : (c.compPct < 65 ? 'var(--warning)' : 'var(--success)');
+      return `
+        <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3 space-y-2 cursor-pointer hover:border-[var(--primary)] score-jump" data-id="${c.id}">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-[var(--foreground)]">${c.name} <span class="font-normal text-[var(--muted-foreground)]">(${c.district})</span></span>
+            <span class="font-mono font-bold" style="color:${barColor}">${c.compPct.toFixed(0)}% (${c.compScore}/55)</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-[var(--secondary)] overflow-hidden">
+            <div class="h-full rounded-full" style="width:${c.compPct.toFixed(1)}%; background:${barColor}"></div>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)]">
+            Missing: E=${c.missECount}m · W26=${c.missCurrWCount}m · W25=${c.missBaseWCount}m · Waste=${c.missWasteCount}m · Meta=${c.missMetaList.length}/4
+          </div>
+        </div>
+      `;
+    }).join('');
+    document.querySelectorAll('.score-jump').forEach(el => {
+      el.addEventListener('click', () => { selectedId = el.dataset.id; switchTab('deepdive'); });
+    });
+
+    document.querySelectorAll('.mdom-btn').forEach(b => {
+      const on = b.dataset.domain === activeMissingDomain;
+      b.className = 'mdom-btn px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ' +
+        (on ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--foreground)] border-[var(--border)]');
+    });
+
+    const gridRows = DATA.map(c => {
+      const arr = c[activeMissingDomain];
+      const cells = arr.map((v, i) => {
+        if (!v || v <= 0) {
+          return `<td class="p-1 text-center"><span class="inline-block w-full px-1.5 py-1 rounded bg-[var(--error)] text-white text-xs font-bold" title="${c.name} ${MONTHS[i]}: Missing (0)">MISS</span></td>`;
+        }
+        if (activeMissingDomain === 'currE' && c.unitErrorE) {
+          return `<td class="p-1 text-center"><span class="inline-block w-full px-1.5 py-1 rounded bg-[var(--warning)] text-black text-xs font-bold" title="${c.name} ${MONTHS[i]}: ${v} kWh (100x Unit Error)">ERR</span></td>`;
+        }
+        return `<td class="p-1 text-center"><span class="inline-block w-full px-1.5 py-1 rounded bg-[var(--success)] text-white text-xs font-semibold opacity-90" title="${c.name} ${MONTHS[i]}: ${fmtNum(v, 1)}">&check;</span></td>`;
+      }).join('');
+      const missCnt = arr.filter(v => !v || v <= 0).length;
+      return `
+        <tr class="border-b border-[var(--card-border)]">
+          <td class="py-1.5 pr-3 font-semibold text-xs text-[var(--foreground)] whitespace-nowrap cursor-pointer hover:underline mrow-jump" data-id="${c.id}">${c.name}</td>
+          ${cells}
+          <td class="py-1.5 pl-2 text-right font-mono text-xs font-bold ${missCnt > 0 ? 'text-[var(--error)]' : 'text-[var(--success)]'}">${missCnt}/12</td>
+        </tr>
+      `;
+    }).join('');
+
+    document.getElementById('missing-month-grid').innerHTML = `
+      <table class="w-full text-left border-collapse text-xs">
+        <thead>
+          <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+            <th class="py-2 pr-3 font-semibold">Clinic</th>
+            ${MONTHS.map(m => `<th class="py-2 px-1 text-center font-semibold">${m}</th>`).join('')}
+            <th class="py-2 pl-2 text-right font-semibold">Missing</th>
+          </tr>
+        </thead>
+        <tbody>${gridRows}</tbody>
+      </table>
+    `;
+    document.querySelectorAll('.mrow-jump').forEach(el => {
+      el.addEventListener('click', () => { selectedId = el.dataset.id; switchTab('deepdive'); });
+    });
+
+    document.getElementById('missing-followup-table').innerHTML = `
+      <table class="w-full text-left border-collapse text-xs">
+        <thead>
+          <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+            <th class="py-2 pr-3 font-semibold">Clinic (District)</th>
+            <th class="py-2 px-2 font-semibold">Priority</th>
+            <th class="py-2 px-2 font-semibold">Missing 2026 Electricity</th>
+            <th class="py-2 px-2 font-semibold">Missing Water (2025 / 2026)</th>
+            <th class="py-2 px-2 font-semibold">Missing Scopes</th>
+            <th class="py-2 pl-2 font-semibold">Missing Metadata</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${byComp.map(c => {
+            const prio = (c.unitErrorE || c.csvShift || c.compPct < 45) ? 'HIGH' : (c.compPct < 60 ? 'MEDIUM' : 'LOW');
+            const pCls = prio === 'HIGH' ? 'bg-[var(--error)] text-white' : (prio === 'MEDIUM' ? 'bg-[var(--warning)] text-black' : 'bg-[var(--secondary)] text-[var(--secondary-foreground)]');
+            return `
+              <tr class="border-b border-[var(--card-border)] hover:bg-[var(--content)]">
+                <td class="py-2 pr-3 font-semibold text-[var(--foreground)] whitespace-nowrap">${c.name}<div class="text-xs font-normal text-[var(--muted-foreground)]">${c.district}</div></td>
+                <td class="py-2 px-2"><span class="px-2 py-0.5 rounded text-xs font-bold ${pCls}">${prio}</span></td>
+                <td class="py-2 px-2 font-mono text-[var(--error)]">${c.missELabel}${c.unitErrorE ? ' + 100x Err' : ''}</td>
+                <td class="py-2 px-2 font-mono"><div>25: ${c.missBaseWLabel}</div><div>26: ${c.missCurrWLabel}</div></td>
+                <td class="py-2 px-2 text-[var(--muted-foreground)]">${c.missScopeList.length ? c.missScopeList.join('; ') : 'None (Partial waste months)'}</td>
+                <td class="py-2 pl-2 font-mono text-[var(--warning)]">${c.missMetaList.join(', ')}</td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+  function downloadMissingCSV() {
+    const hdr = ['Clinic','District','Completeness_Pct','Priority','Missing_2026_Electricity_Months','Missing_2025_Water_Months','Missing_2026_Water_Months','Missing_2026_Waste_Months','Missing_Scopes','Missing_Metadata'];
+    const lines = [hdr.join(',')];
+    [...DATA].sort((a, b) => a.compPct - b.compPct).forEach(c => {
+      const prio = (c.unitErrorE || c.csvShift || c.compPct < 45) ? 'HIGH' : (c.compPct < 60 ? 'MEDIUM' : 'LOW');
+      lines.push([
+        `"${c.name}"`, `"${c.district}"`, c.compPct.toFixed(1), prio,
+        `"${c.missELabel}"`, `"${c.missBaseWLabel}"`, `"${c.missCurrWLabel}"`, `"${c.missWasteLabel}"`,
+        `"${c.missScopeList.join(' | ')}"`, `"${c.missMetaList.join(' | ')}"`
+      ].join(','));
+    });
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'JKN_Kedah_LCC2030_Missing_Data_FollowUp.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function renderMonthlyBarChart(containerId, baseArr, currArr, unit, isUnitErr) {
+    const el = document.getElementById(containerId);
+    const maxVal = Math.max(...baseArr, ...currArr, 1);
+    const W = 540, H = 232, padL = 56, padR = 14, padT = 22, padB = 34;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const grpW = plotW / 12, barW = grpW * 0.34;
+
+    let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[440px] h-auto select-none">`;
+    [0, 0.5, 1].forEach(f => {
+      const y = padT + plotH * (1 - f);
+      const val = maxVal * f;
+      svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="${f === 0 ? '' : '3 3'}" />`;
+      svg += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">${val >= 1000 ? (val/1000).toFixed(1) + 'k' : val.toFixed(0)}</text>`;
+    });
+
+    for (let i = 0; i < 12; i++) {
+      const gx = padL + i * grpW;
+      const bh = (baseArr[i] / maxVal) * plotH;
+      const ch = (currArr[i] / maxVal) * plotH;
+      if (!currArr[i] || currArr[i] <= 0) {
+        svg += `<rect x="${gx + 2}" y="${padT}" width="${grpW - 4}" height="${plotH}" rx="3" fill="var(--error)" opacity="0.12" />`;
+      }
+      svg += `<rect x="${gx + grpW*0.14}" y="${padT + plotH - bh}" width="${barW}" height="${Math.max(0, bh)}" rx="2" fill="var(--chart-2)" opacity="0.6" />`;
+      if (currArr[i] > 0) {
+        svg += `<rect x="${gx + grpW*0.14 + barW + 2}" y="${padT + plotH - ch}" width="${barW}" height="${Math.max(2, ch)}" rx="2" fill="${isUnitErr ? 'var(--warning)' : 'var(--chart-1)'}" />`;
+      } else {
+        svg += `<rect x="${gx + grpW*0.14 + barW + 2}" y="${padT + plotH - 12}" width="${barW}" height="12" rx="2" fill="none" stroke="var(--error)" stroke-width="1.5" stroke-dasharray="2 2" />`;
+        svg += `<text x="${gx + grpW*0.14 + barW + 2 + barW/2}" y="${padT + 14}" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700">0</text>`;
+      }
+      svg += `<text x="${gx + grpW/2}" y="${H - 12}" text-anchor="middle" fill="${(!currArr[i] || currArr[i] <= 0) ? 'var(--error)' : 'var(--muted-foreground)'}" font-size="12" font-weight="${(!currArr[i] || currArr[i] <= 0) ? '700' : '400'}">${MONTHS[i]}</text>`;
+    }
+    svg += `</svg>`;
+    el.innerHTML = svg + `<div class="flex flex-wrap gap-4 text-xs text-[var(--muted-foreground)] mt-1">
+      <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[var(--chart-2)] opacity-60"></span>Baseline (${unit})</span>
+      <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm ${isUnitErr ? 'bg-[var(--warning)]' : 'bg-[var(--chart-1)]'}"></span>2026 Current (${unit})</span>
+      <span class="inline-flex items-center gap-1.5 text-[var(--error)] font-semibold"><span class="w-3 h-3 rounded-sm border border-dashed border-[var(--error)] bg-[var(--error)] opacity-25"></span>Missing 2026 Month (0)</span>
+    </div>`;
+  }
+
+  function renderDeepDive() {
+    const c = DATA.find(x => x.id === selectedId) || DATA[0];
+
+    document.getElementById('clinic-pills').innerHTML = DATA.map(item => `
+      <button data-id="${item.id}" class="clinic-pill px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${item.id === c.id ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]'}">
+        ${item.name}
+      </button>
+    `).join('');
+    document.querySelectorAll('.clinic-pill').forEach(b => b.addEventListener('click', () => { selectedId = b.dataset.id; renderDeepDive(); }));
+
+    const dd = document.getElementById('clinic-dropdown');
+    dd.innerHTML = DATA.map(item => `<option value="${item.id}" ${item.id === c.id ? 'selected' : ''}>${item.name} (${item.district})</option>`).join('');
+    dd.onchange = () => { selectedId = dd.value; renderDeepDive(); };
+
+    document.getElementById('clinic-header-card').innerHTML = `
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)]">
+            <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">${c.district}</span>
+            <span>PBT: ${c.pbt || '<strong class="text-[var(--error)]">MISSING</strong>'}</span>
+            <span>· Completeness: <strong class="text-[var(--foreground)]">${c.compPct.toFixed(0)}%</strong> (${c.compScore}/55)</span>
+            <span>· Latest: ${c.ts} (${c.submissions} row${c.submissions > 1 ? 's' : ''})</span>
+          </div>
+          <h2 class="text-xl font-bold text-[var(--foreground)] mt-1">${c.name} — ${c.baseYear} vs. ${c.currYear}</h2>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5">
+            <div class="text-[var(--muted-foreground)]">Reported (Raw)</div>
+            <div class="font-bold text-sm text-[var(--foreground)]">${fmtKg(c.repBase)} &rarr; ${fmtKg(c.repCurr)}</div>
+            <div class="text-[var(--chart-2)] font-semibold">${c.repVarText}</div>
+          </div>
+          <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5">
+            <div class="text-[var(--muted-foreground)]">Matched kWh (${c.eMonths}m)</div>
+            <div class="font-bold text-sm ${c.unitErrorE ? 'text-[var(--warning)]' : (c.matchedEPct > 0 ? 'text-[var(--error)]' : 'text-[var(--success)]')}">${c.unitErrorE ? '-99.0% (100x Err)' : fmtPct(c.matchedEPct)}</div>
+            <div class="text-[var(--muted-foreground)]">${fmtNum(c.baseEMatched,0)} &rarr; ${fmtNum(c.currEkWh,0)} kWh</div>
+          </div>
+          <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5">
+            <div class="text-[var(--muted-foreground)]">Annualized 2026 kWh</div>
+            <div class="font-bold text-sm text-[var(--foreground)]">${fmtNum(c.annualE_kWh, 0)} kWh</div>
+            <div class="text-[var(--muted-foreground)]">vs ${fmtNum(c.baseEkWh, 0)} base</div>
+          </div>
+          <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5">
+            <div class="text-[var(--muted-foreground)]">Greenery-Corrected</div>
+            <div class="font-bold text-sm text-[var(--success)]">${fmtKg(c.fixBase)} &rarr; ${fmtKg(c.fixCurr)}</div>
+            <div class="text-[var(--muted-foreground)]">Sink: ${fmtNum(c.scopesC.gFix/1000, 2)} t/yr</div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('clinic-missing-card').innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-[var(--error)]">Missing Data to Collect — ${c.name}</span>
+        <span class="text-xs font-mono font-semibold text-[var(--muted-foreground)]">${c.compScore} / 55 fields populated (${c.compPct.toFixed(0)}%)</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+        <div class="bg-[var(--content)] rounded-lg p-2.5 border border-[var(--card-border)]">
+          <div class="text-[var(--muted-foreground)] font-semibold">2026 Electricity</div>
+          <div class="font-mono font-bold text-[var(--error)] mt-0.5">${c.missELabel}</div>
+        </div>
+        <div class="bg-[var(--content)] rounded-lg p-2.5 border border-[var(--card-border)]">
+          <div class="text-[var(--muted-foreground)] font-semibold">Water (2025 / 2026)</div>
+          <div class="font-mono font-bold text-[var(--error)] mt-0.5">25: ${c.missBaseWLabel} | 26: ${c.missCurrWLabel}</div>
+        </div>
+        <div class="bg-[var(--content)] rounded-lg p-2.5 border border-[var(--card-border)]">
+          <div class="text-[var(--muted-foreground)] font-semibold">Missing Scopes</div>
+          <div class="font-semibold text-[var(--foreground)] mt-0.5">${c.missScopeList.length ? c.missScopeList.join(', ') : 'Partial waste months only (' + c.missWasteLabel + ')'}</div>
+        </div>
+        <div class="bg-[var(--content)] rounded-lg p-2.5 border border-[var(--card-border)]">
+          <div class="text-[var(--muted-foreground)] font-semibold">Missing Metadata</div>
+          <div class="font-mono font-bold text-[var(--warning)] mt-0.5">${c.missMetaList.join(', ')}</div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('clinic-e-sub').textContent = `Baseline (${c.baseYear}): ${fmtNum(c.baseEkWh, 1)} kWh (12m) vs 2026: ${fmtNum(c.currEkWh, 1)} kWh (${c.eMonths}m) | Missing: ${c.missELabel}`;
+    renderMonthlyBarChart('clinic-e-chart', c.baseE, c.currE, 'kWh', c.unitErrorE);
+
+    if (c.baseWm3 === 0 && c.currWm3 === 0) {
+      document.getElementById('clinic-w-sub').textContent = 'Missing: All 12 months (Jan-Dis) in BOTH Baseline and 2026.';
+      document.getElementById('clinic-w-chart').innerHTML = '<div class="rounded-lg border-2 border-dashed border-[var(--error)] bg-[var(--content)] p-8 text-center text-xs text-[var(--error)] font-semibold">WATER DATA MISSING (0 m&sup3; for both Baseline and 2026). Collect SADA bills for Jan&ndash;Dis to complete Scope 3 water reporting.</div>';
+    } else {
+      const wTrend = c.matchedWPct === null ? 'N/A (baseline water missing)' : fmtPct(c.matchedWPct);
+      document.getElementById('clinic-w-sub').textContent = `Baseline: ${fmtNum(c.baseWm3, 1)} m3 vs 2026: ${fmtNum(c.currWm3, 1)} m3 (${c.wMonths}m) | Matched ${wTrend} | Missing 26: ${c.missCurrWLabel}`;
+      renderMonthlyBarChart('clinic-w-chart', c.baseW, c.currW, 'm3', false);
+    }
+
+    const scopeRows = [
+      ['Electricity (0.694/kWh)', c.scopesB.e, c.scopesC.e, c.scopesA.e],
+      ['Genset Diesel (2.74/L)', c.scopesB.d, c.scopesC.d, c.scopesA.d],
+      ['Water Supply (0.419/m3)', c.scopesB.w, c.scopesC.w, c.scopesA.w],
+      ['Net Waste (0.58656/kg)', c.scopesB.s, c.scopesC.s, c.scopesA.s],
+      ['Vehicle Mobility (1.92 P / 2.74 D)', c.scopesB.m, c.scopesC.m, c.scopesA.m],
+      ['Greenery — Form Buggy (tCO2e)', c.scopesB.gRaw, c.scopesC.gRaw, c.scopesA.gRaw],
+      ['Greenery — Corrected (1,000x)', c.scopesB.gFix, c.scopesC.gFix, c.scopesA.gFix]
+    ];
+    document.getElementById('clinic-scope-table').innerHTML = `
+      <table class="w-full text-left border-collapse text-xs">
+        <thead>
+          <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+            <th class="py-2 pr-3 font-semibold">Emission Scope</th>
+            <th class="py-2 px-2 text-right font-semibold">Baseline (kg)</th>
+            <th class="py-2 px-2 text-right font-semibold">2026 Raw (kg)</th>
+            <th class="py-2 pl-2 text-right font-semibold">Annualized Est. (kg)</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${scopeRows.map(([lbl, b, cu, an]) => `
+            <tr class="border-b border-[var(--card-border)]">
+              <td class="py-2 pr-3 font-medium text-[var(--foreground)]">${lbl}</td>
+              <td class="py-2 px-2 text-right font-mono">${fmtNum(b, 1)}</td>
+              <td class="py-2 px-2 text-right font-mono">${fmtNum(cu, 1)}</td>
+              <td class="py-2 pl-2 text-right font-mono">${fmtNum(an, 1)}</td>
+            </tr>
+          `).join('')}
+          <tr class="border-t-2 border-[var(--border)] font-bold text-[var(--foreground)]">
+            <td class="py-2 pr-3">Net Total (Form Reported)</td>
+            <td class="py-2 px-2 text-right font-mono">${fmtNum(c.repBase, 2)}</td>
+            <td class="py-2 px-2 text-right font-mono">${fmtNum(c.repCurr, 2)}</td>
+            <td class="py-2 pl-2 text-right font-mono">${fmtNum(c.annualNormCurr, 2)}</td>
+          </tr>
+          <tr class="font-bold text-[var(--success)]">
+            <td class="py-2 pr-3">Net Total (Greenery-Corrected)</td>
+            <td class="py-2 px-2 text-right font-mono">${fmtNum(c.fixBase, 2)}</td>
+            <td class="py-2 px-2 text-right font-mono">${fmtNum(c.fixCurr, 2)}</td>
+            <td class="py-2 pl-2 text-right font-mono">${fmtNum(c.annualNormGreen, 2)}</td>
+          </tr>
+        </tbody>
+      </table>
+    `;
+
+    document.getElementById('clinic-notes-card').innerHTML = `
+      <h3 class="text-base font-bold text-[var(--foreground)]">Audit Flags &amp; LCC 2030 Actions</h3>
+      <div class="space-y-2">
+        <div class="text-xs font-semibold text-[var(--warning)] uppercase tracking-wider">Data Flags</div>
+        <ul class="list-disc pl-4 space-y-1.5 text-xs text-[var(--muted-foreground)]">
+          ${c.flags.map(f => `<li>${f}</li>`).join('')}
+        </ul>
+      </div>
+      <div class="space-y-2 pt-2 border-t border-[var(--card-border)]">
+        <div class="text-xs font-semibold text-[var(--success)] uppercase tracking-wider">Recommended Actions</div>
+        <ul class="list-disc pl-4 space-y-1.5 text-xs text-[var(--foreground)]">
+          ${c.actions.map(a => `<li>${a}</li>`).join('')}
+        </ul>
+      </div>
+    `;
+  }
+
+  function renderAuditTab() {
+    const findings = [
+      { badge: 'Critical Form Bug', tone: 'text-[var(--error)]', title: '1,000x Greenery Sequestration Bug', desc: 'Borang LCC 2030 sums Scope 1-3 in kgCO2e, but subtracts forest (-14.28), landscape (-2.62), and trees (-0.04) in tCO2e. Total lost 2026 credit across 6 clinics is -51.41 tCO2e (KK Naka loses -38.53 tCO2e alone).' },
+      { badge: 'Reporting Bias', tone: 'text-[var(--warning)]', title: 'Partial-Year Comparison Illusion', desc: 'All 10 clinics reported 12m baselines vs 6-11m for 2026 (zeros in remaining months). This creates false -6.9% to -76.2% drops; on matched calendar months, 6 of 10 clinics rose (+5.6% to +19.6% kWh).' },
+      { badge: 'Clinic Error', tone: 'text-[var(--error)]', title: 'KK Teloi Timur 100x Electricity Error', desc: '2026 monthly electricity is entered as 27.7-54.7 kWh/mo (434.2 kWh over 11m vs 42,953 kWh in 2024), causing an artificial -99.0% electricity drop and -76.2% total reduction.' },
+      { badge: 'CSV Schema Error', tone: 'text-[var(--error)]', title: 'KK Alor Janggus 129-Column Shift', desc: 'Row 9 contains an extra 0 column before final_base_total, shifting final_base_total to 0, final_curr_total to 71,792.68, and final_variance to 48,679.63 in automated CSV parsers.' },
+      { badge: 'Duplicates', tone: 'text-[var(--chart-2)]', title: '5 Superseded Rows in Sheet', desc: 'KK Serdang (3x), KK Kupang (2x), KK Ayer Hangat (2x), and KK Taman Intan (2x) have older drafts still live. Note Taman Intan R06 double-counted diesel in both genset and mobility.' },
+      { badge: 'Missing Fields & EF', tone: 'text-[var(--muted-foreground)]', title: 'Blank LCC IDs, Headcount & Petrol EF', desc: 'no_lcc, pop_asas, and pop_semasa are 100% empty; PBT is missing on 5 of 10 latest rows; 7 of 10 lack waste data. Form petrol EF is 1.92 kgCO2e/L (vs standard ~2.31 kgCO2e/L).' }
+    ];
+    document.getElementById('audit-cards').innerHTML = findings.map(f => `
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+        <span class="text-xs font-semibold ${f.tone}">${f.badge}</span>
+        <h3 class="text-sm font-bold text-[var(--foreground)]">${f.title}</h3>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${f.desc}</p>
+      </div>
+    `).join('');
+
+    document.getElementById('revision-table').innerHTML = `
+      <table class="w-full text-left border-collapse text-xs">
+        <thead>
+          <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+            <th class="py-2 pr-3 font-semibold">Submission</th>
+            <th class="py-2 px-2 font-semibold">Row</th>
+            <th class="py-2 px-2 font-semibold">Timestamp</th>
+            <th class="py-2 px-2 text-right font-semibold">Base (kg)</th>
+            <th class="py-2 px-2 text-right font-semibold">Curr (kg)</th>
+            <th class="py-2 px-2 font-semibold">Variance</th>
+            <th class="py-2 pl-2 font-semibold">What Changed</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${SUPERSEDED.map(s => `
+            <tr class="border-b border-[var(--card-border)] ${s.clinic.includes('Latest') ? 'bg-[var(--content)] font-semibold' : ''}">
+              <td class="py-2 pr-3 whitespace-nowrap text-[var(--foreground)]">${s.clinic}</td>
+              <td class="py-2 px-2 font-mono">R${String(s.row).padStart(2,'0')}</td>
+              <td class="py-2 px-2 whitespace-nowrap text-[var(--muted-foreground)]">${s.ts}</td>
+              <td class="py-2 px-2 text-right font-mono">${fmtNum(s.base, 2)}</td>
+              <td class="py-2 px-2 text-right font-mono">${fmtNum(s.curr, 2)}</td>
+              <td class="py-2 px-2 whitespace-nowrap">${s.varTxt}</td>
+              <td class="py-2 pl-2 text-[var(--muted-foreground)] font-normal">${s.note}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+
+    renderMasterTable();
+  }
+
+  function renderMasterTable() {
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = DATA.filter(c => !q || c.name.toLowerCase().includes(q) || c.district.toLowerCase().includes(q));
+    document.getElementById('master-table').innerHTML = `
+      <table class="w-full text-left border-collapse text-xs">
+        <thead>
+          <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+            <th class="py-2 pr-3 font-semibold">Clinic (District)</th>
+            <th class="py-2 px-2 text-right font-semibold">Comp%</th>
+            <th class="py-2 px-2 text-right font-semibold">2026m</th>
+            <th class="py-2 px-2 text-right font-semibold">Rep Base (t)</th>
+            <th class="py-2 px-2 text-right font-semibold">Rep 2026 (t)</th>
+            <th class="py-2 px-2 text-right font-semibold">Rep Var</th>
+            <th class="py-2 px-2 text-right font-semibold">Matched kWh</th>
+            <th class="py-2 px-2 text-right font-semibold">Matched Water</th>
+            <th class="py-2 pl-2 text-right font-semibold">Green-Fix 2026 (t)</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${filtered.map(c => `
+            <tr class="border-b border-[var(--card-border)] hover:bg-[var(--content)]">
+              <td class="py-2 pr-3 font-semibold text-[var(--foreground)] whitespace-nowrap">${c.name} <span class="font-normal text-[var(--muted-foreground)]">(${c.district})</span></td>
+              <td class="py-2 px-2 text-right font-mono">${c.compPct.toFixed(0)}%</td>
+              <td class="py-2 px-2 text-right font-mono">${c.eMonths}m</td>
+              <td class="py-2 px-2 text-right font-mono">${(c.repBase/1000).toFixed(2)}</td>
+              <td class="py-2 px-2 text-right font-mono">${(c.repCurr/1000).toFixed(2)}</td>
+              <td class="py-2 px-2 text-right font-mono">${c.repVarNum.toFixed(1)}%</td>
+              <td class="py-2 px-2 text-right font-mono font-semibold ${c.unitErrorE ? 'text-[var(--warning)]' : (c.matchedEPct > 0 ? 'text-[var(--error)]' : 'text-[var(--success)]')}">${c.unitErrorE ? '-99.0%*' : fmtPct(c.matchedEPct)}</td>
+              <td class="py-2 px-2 text-right font-mono">${c.matchedWPct === null ? 'N/A' : fmtPct(c.matchedWPct)}</td>
+              <td class="py-2 pl-2 text-right font-mono text-[var(--success)]">${(c.fixCurr/1000).toFixed(2)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+  function downloadCleanCSV() {
+    const hdr = ['Clinic','District','PBT','Latest_Timestamp','Base_Year','Completeness_Pct','Curr_Months_E','Missing_E_Months','Base_Total_kgCO2e','Curr_Raw_kgCO2e','Reported_Variance_Pct','Matched_Electricity_Pct','Matched_Water_Pct','Annualized_2026_kWh','Greenery_Credit_Raw_kgCO2e','Greenery_Credit_Fixed_kgCO2e','Base_Greenery_Fixed_kgCO2e','Curr_Greenery_Fixed_kgCO2e','Flags'];
+    const lines = [hdr.join(',')];
+    DATA.forEach(c => {
+      const vals = [
+        `"${c.name}"`, `"${c.district}"`, `"${c.pbt}"`, `"${c.ts}"`, c.baseYear, c.compPct.toFixed(1), c.eMonths, `"${c.missELabel}"`,
+        c.repBase.toFixed(2), c.repCurr.toFixed(2), c.repVarNum.toFixed(1),
+        c.matchedEPct.toFixed(2), c.matchedWPct === null ? '' : c.matchedWPct.toFixed(2),
+        c.annualE_kWh.toFixed(1), c.scopesC.gRaw.toFixed(2), c.scopesC.gFix.toFixed(2),
+        c.fixBase.toFixed(2), c.fixCurr.toFixed(2), `"${c.flags.join(' | ').replace(/"/g, "'")}"`
+      ];
+      lines.push(vals.join(','));
+    });
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'JKN_Kedah_LCC2030_10_Clinics_Clean_Audit.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function switchTab(tab) {
+    activeTab = tab;
+    ['overview','missing','deepdive','audit'].forEach(t => {
+      document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+    });
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      const on = b.dataset.tab === tab;
+      b.className = 'tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ' +
+        (on ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)] bg-[var(--content)]');
+    });
+    if (tab === 'missing') renderMissingTab();
+    if (tab === 'deepdive') renderDeepDive();
+    if (tab === 'audit') renderAuditTab();
+  }
+
+  function renderAll() {
+    renderHeaderBannerAndKPIs();
+    renderMissingSpotlight();
+    renderDivergingChart();
+    renderStackedChart();
+    renderDonut();
+    renderHeatmap();
+    if (activeTab === 'missing') renderMissingTab();
+    if (activeTab === 'deepdive') renderDeepDive();
+    if (activeTab === 'audit') renderAuditTab();
+  }
+
+  document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => { activeMode = b.dataset.mode; renderAll(); }));
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  document.querySelectorAll('.mdom-btn').forEach(b => b.addEventListener('click', () => { activeMissingDomain = b.dataset.domain; renderMissingTab(); }));
+  document.getElementById('table-search').addEventListener('input', (e) => { searchQuery = e.target.value; renderMasterTable(); });
+  document.getElementById('download-csv-btn').addEventListener('click', downloadCleanCSV);
+  document.getElementById('download-missing-csv-btn').addEventListener('click', downloadMissingCSV);
+  document.getElementById('print-pdf-btn').addEventListener('click', () => {
+    renderMissingTab();
+    renderDeepDive();
+    renderAuditTab();
+    window.print();
+  });
+
+  switchTab('overview');
+  renderAll();
+})();
+</script>
+</body>
+</html>
